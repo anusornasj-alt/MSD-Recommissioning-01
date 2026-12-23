@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>THAI KALI — Re-Commissioning & CM Dashboard (MMV / MSC / MEI)</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/gitbrent/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+<style>
+  :root{--bg:#0b1120;--card:#111a2e;--card2:#16223b;--bd:#233354;--tx:#e2e8f0;--mu:#94a3b8;--pri:#38bdf8;--acc:#22c55e;--warn:#f59e0b;--dan:#ef4444;--pur:#a78bfa;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:"Noto Sans Thai","Tahoma",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--tx);line-height:1.45;padding:15px;}
+  .wrap{max-width:1580px;margin:0 auto;}
+  .hdr{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;background:linear-gradient(135deg,#0f294a,#111a2e);border:1px solid var(--bd);border-radius:14px;padding:15px 20px;margin-bottom:14px;}
+  .hdr h1{font-size:1.24rem;color:#fff;font-weight:700;}
+  .hdr p{font-size:.82rem;color:var(--mu);margin-top:3px;}
+  .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+  .cod{background:rgba(34,197,94,.15);color:#4ade80;border:1px solid rgba(34,197,94,.4);padding:6px 13px;border-radius:999px;font-weight:700;font-size:.81rem;}
+  .btn{background:var(--card2);color:var(--tx);border:1px solid var(--bd);padding:7px 12px;border-radius:8px;font-size:.8rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px;}
+  .btn:hover{border-color:var(--pri);color:#fff;}
+  .btn-ppt{background:#c2410c;border-color:#ea580c;color:#fff;}
+  .btn-xls{background:#15803d;border-color:#16a34a;color:#fff;}
+  .btn-demo{background:#0284c7;border-color:#0284c7;color:#fff;}
+  .btn-add{background:#7c3aed;border-color:#8b5cf6;color:#fff;}
+  .btn-del{background:rgba(239,68,68,.16);color:#fca5a5;border:1px solid rgba(239,68,68,.35);padding:3px 8px;border-radius:6px;font-size:.71rem;cursor:pointer;}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:14px;}
+  .kpi{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:13px 16px;position:relative;overflow:hidden;}
+  .kpi::before{content:"";position:absolute;top:0;left:0;width:4px;height:100%;background:var(--pri);}
+  .kpi.g::before{background:var(--acc);}.kpi.p::before{background:var(--pur);}.kpi.d::before{background:var(--dan);}.kpi.w::before{background:var(--warn);}
+  .kl{font-size:.77rem;color:var(--mu);font-weight:600;}
+  .kv{font-size:1.7rem;font-weight:800;color:#fff;margin:3px 0 2px;}
+  .ks{font-size:.75rem;color:var(--mu);}
+  .g2{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;margin-bottom:14px;}
+  .g2e{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+  @media(max-width:1080px){.g2,.g2e{grid-template-columns:1fr;}}
+  .pnl{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:14px;}
+  .g2 .pnl,.g2e .pnl{margin-bottom:0;}
+  .pt{font-size:.96rem;font-weight:700;color:#fff;margin-bottom:11px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;}
+  .pt span.sub{font-size:.75rem;font-weight:500;color:var(--mu);}
+  .area-i{margin-bottom:9px;padding:7px 9px;border-radius:8px;background:rgba(255,255,255,.02);border:1px solid transparent;cursor:pointer;}
+  .area-i:hover{border-color:var(--pri);background:rgba(56,189,248,.06);}
+  .area-t{display:flex;justify-content:space-between;font-size:.81rem;margin-bottom:4px;gap:8px;flex-wrap:wrap;}
+  .bar-bg{width:100%;height:8px;background:#1e293b;border-radius:999px;overflow:hidden;}
+  .bar-f{height:100%;border-radius:999px;transition:width .3s;}
+  .d-wrap{display:flex;align-items:center;justify-content:space-around;gap:12px;flex-wrap:wrap;}
+  .leg{display:flex;flex-direction:column;gap:7px;min-width:220px;font-size:.81rem;}
+  .leg-r{display:flex;justify-content:space-between;align-items:center;gap:8px;}
+  .dot{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:6px;}
+  .dept-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-bottom:12px;}
+  .dc{background:var(--card2);border:1px solid var(--bd);border-radius:10px;padding:11px 13px;cursor:pointer;transition:.15s;}
+  .dc:hover{border-color:var(--pri);}
+  .dc-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;}
+  .dc-s{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;text-align:center;font-size:.72rem;margin-bottom:7px;}
+  .dc-b{background:rgba(15,23,42,.75);padding:4px 3px;border-radius:6px;}
+  .dc-b strong{display:block;font-size:.9rem;color:#fff;}
+  .oth-depts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;}
+  .oth-pill{background:var(--card2);border:1px solid var(--bd);border-radius:8px;padding:6px 11px;font-size:.77rem;cursor:pointer;}
+  .oth-pill:hover{border-color:var(--pri);}
+  .add-box{background:var(--card2);border:1px dashed #3b82f6;border-radius:10px;padding:11px;margin-bottom:11px;}
+  .fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;align-items:end;}
+  .fgr label{display:block;font-size:.72rem;color:var(--mu);margin-bottom:2px;}
+  .fgr input,.fgr select{width:100%;background:#0f172a;color:var(--tx);border:1px solid var(--bd);padding:6px 8px;border-radius:7px;font-size:.79rem;outline:none;}
+  .flt{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center;}
+  .flt input,.flt select{background:var(--card2);color:var(--tx);border:1px solid var(--bd);padding:7px 9px;border-radius:8px;font-size:.8rem;outline:none;}
+  .flt input{flex:1;min-width:190px;}
+  .tw{overflow-x:auto;max-height:430px;border:1px solid var(--bd);border-radius:10px;}
+  table.tr{width:100%;border-collapse:collapse;font-size:.78rem;}
+  table.tr thead th{position:sticky;top:0;z-index:2;background:#16233d;color:#e2e8f0;padding:8px 7px;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap;}
+  table.tr tbody td{padding:6px 7px;border-bottom:1px solid #1c2a47;vertical-align:middle;}
+  table.tr tbody tr:hover{background:rgba(56,189,248,.05);}
+  .pill{display:inline-block;padding:2px 7px;border-radius:999px;font-size:.7rem;font-weight:700;white-space:nowrap;}
+  .c-Critical{background:rgba(239,68,68,.18);color:#fca5a5;border:1px solid rgba(239,68,68,.4);}
+  .c-Major{background:rgba(245,158,11,.18);color:#fcd34d;border:1px solid rgba(245,158,11,.35);}
+  .c-Standard{background:rgba(148,163,184,.15);color:#cbd5e1;border:1px solid rgba(148,163,184,.3);}
+  .db{padding:2px 8px;border-radius:6px;font-weight:800;font-size:.72rem;display:inline-block;white-space:nowrap;}
+  .d-MMV{background:rgba(0,176,240,.22);color:#7dd3fc;border:1px solid #0284c7;}
+  .d-MSC{background:rgba(204,153,255,.22);color:#e9d5ff;border:1px solid #9333ea;}
+  .d-MEI{background:rgba(255,102,0,.22);color:#fdba74;border:1px solid #ea580c;}
+  .d-Instrument{background:rgba(102,255,51,.18);color:#86efac;border:1px solid #16a34a;}
+  .d-IT{background:rgba(255,192,0,.2);color:#fde047;border:1px solid #ca8a04;}
+  .d-โยธา{background:rgba(255,102,102,.2);color:#fca5a5;border:1px solid #dc2626;}
+  .d-POP{background:rgba(167,89,128,.25);color:#f0abfc;border:1px solid #a21caf;}
+  .ssel{background:#0f172a;color:#fff;border:1px solid var(--bd);padding:4px 6px;border-radius:6px;font-size:.75rem;font-weight:600;}
+  .sb{border:1px solid #334155;background:#0f172a;color:#64748b;padding:4px 6px;border-radius:6px;font-size:.7rem;font-weight:700;cursor:pointer;min-width:34px;}
+  .sb.done{background:rgba(34,197,94,.22);color:#4ade80;border-color:#22c55e;}
+  .gt{width:100%;border-collapse:collapse;font-size:.78rem;}
+  .gt th,.gt td{border:1px solid var(--bd);padding:6px;text-align:center;}
+  .gt th{background:var(--card2);}.gt td:first-child{text-align:left;font-weight:600;}
+  .gp{background:rgba(56,189,248,.22);color:#7dd3fc;font-weight:700;}
+  .gh{background:rgba(245,158,11,.24);color:#fcd34d;font-weight:700;}
+  .gc{background:rgba(34,197,94,.28);color:#4ade80;font-weight:800;}
+  .wg{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:9px;}
+  .wc{background:var(--card2);border:1px solid var(--bd);border-radius:9px;padding:9px 11px;}
+  @media print{body{background:#fff;color:#000;}.acts,.flt,.add-box,.tw{display:none!important;}.pnl,.kpi,.dc{border-color:#ccc;background:#fff;color:#000;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hdr">
+    <div>
+      <h1>THAI KALI — แดชบอร์ด Re-Commissioning & งานแจ้งซ่อม CM (ปี 2568–2569)</h1>
+      <p>โครงการ Dankuntod Potash Mine Phase 1 | หน่วยงาน: MMV · MSC · MEI · Instrument · IT · โยธา · POP | แผน COD มิถุนายน 2027</p>
+    </div>
+    <div class="acts">
+      <div class="cod" id="codBadge">COD: มิ.ย. 2027</div>
+      <button class="btn btn-ppt" onclick="exportPowerPoint()">📊 PowerPoint (A4 + หน้าปก)</button>
+      <button class="btn btn-xls" onclick="exportExcel()">📗 Excel (.xlsx 4 ชีต)</button>
+      <button class="btn btn-demo" onclick="loadDemoProgress()">จำลอง Re-Comm</button>
+      <button class="btn" onclick="resetAll()">รีเซ็ตค่าเริ่มต้น</button>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="kl">เครื่องจักร Re-Comm ทั้งหมด</div><div class="kv" id="kTags">119 รายการ</div><div class="ks" id="kSets">รวม 162 ชุด ใน 6 ระบบ</div></div>
+    <div class="kpi g"><div class="kl">ความคืบหน้า Re-Comm รวม</div><div class="kv" id="kPct">0.0%</div><div class="ks" id="kComp">เสร็จ 0/119 | วิกฤตพร้อม 0/0</div></div>
+    <div class="kpi d"><div class="kl">ใบแจ้งซ่อม CM รวม (ปี 68–69)</div><div class="kv" id="kCmTot">83 / 163</div><div class="ks" id="kCmSub">ปี 68: 30/52 | ปี 69: 53/111 | คงค้าง 80</div></div>
+    <div class="kpi p"><div class="kl">งาน CM 3 หน่วยหลัก (MMV·MSC·MEI)</div><div class="kv" id="kCm3">82 / 138</div><div class="ks" id="kCm3Sub">MMV 66/103 | MSC 0/10 | MEI 16/25</div></div>
+    <div class="kpi w"><div class="kl">เวลาถึงวัน COD (30 มิ.ย. 2027)</div><div class="kv" id="kDays">-- วัน</div><div class="ks">แผนแม่บท ม.ค. – มิ.ย. 2027</div></div>
+  </div>
+
+  <div class="g2">
+    <div class="pnl">
+      <div class="pt">ความคืบหน้า Re-Commissioning แยกตามระบบการผลิต<span class="sub">คลิกเพื่อกรองตารางเครื่องจักร</span></div>
+      <div id="areaBars"></div>
+    </div>
+    <div class="pnl">
+      <div class="pt">สัดส่วนเครื่องจักร Re-Comm ตามหมวดหมู่<span class="sub" id="donutSub">119 รายการ</span></div>
+      <div class="d-wrap">
+        <svg id="donutSvg" width="185" height="185" viewBox="0 0 190 190"></svg>
+        <div class="leg" id="donutLeg"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CM Section -->
+  <div class="pnl">
+    <div class="pt">
+      ทะเบียนติดตามใบแจ้งซ่อม CM (ปี 2568–2569) แยกตามหน่วยงาน: MMV · MSC · MEI และหน่วยงานร่วม
+      <span class="sub">คลิกการ์ดหน่วยงานเพื่อกรอง | เพิ่มรายการและอัปเดตสถานะได้ทันที</span>
+    </div>
+    <div class="dept-g" id="cmCards"></div>
+    <div class="oth-depts" id="cmOtherPills"></div>
+
+    <div class="add-box">
+      <div style="font-size:.82rem;font-weight:700;color:#93c5fd;margin-bottom:7px;">+ เพิ่มใบแจ้งซ่อม / สั่งทำ CM ใหม่</div>
+      <div class="fg">
+        <div class="fgr"><label>ปี พ.ศ.</label><select id="cmYr"><option value="2569">2569</option><option value="2570">2570</option><option value="2568">2568</option></select></div>
+        <div class="fgr"><label>หน่วยงานผู้รับผิดชอบ</label><select id="cmDept"><option>MMV</option><option>MSC</option><option>MEI</option><option>Instrument</option><option>IT</option><option>โยธา</option><option>POP</option></select></div>
+        <div class="fgr"><label>รหัสเครื่องจักร (Tag)</label><input id="cmTag" list="tagList" placeholder="เช่น M101, P108" /><datalist id="tagList"></datalist></div>
+        <div class="fgr" style="grid-column:span 2;"><label>รายละเอียดงาน / อาการชำรุด *</label><input id="cmDesc" placeholder="ระบุพื้นที่ อาการ หรือสิ่งที่ต้องการแก้ไข..." /></div>
+        <div class="fgr"><label>ผู้รับผิดชอบ</label><input id="cmResp" placeholder="ชื่อผู้รับผิดชอบ" /></div>
+        <div class="fgr"><label>สถานะ</label><select id="cmSt"><option value="รอดำเนินการ">รอดำเนินการ</option><option value="กำลังดำเนินการ">กำลังดำเนินการ</option><option value="รออะไหล่">รออะไหล่</option><option value="ปิดงาน">ปิดงาน</option></select></div>
+        <div class="fgr"><button class="btn btn-add" style="width:100%;justify-content:center;" onclick="addCM()">+ เพิ่มใบแจ้งซ่อม</button></div>
+      </div>
+    </div>
+
+    <div class="flt">
+      <input id="cmQ" placeholder="ค้นหาเลขที่คำขอ, Tag, รายละเอียด, ผู้รับผิดชอบ..." oninput="renderCMTable()" />
+      <select id="cmFYr" onchange="renderCMTable()"><option value="ALL">ทุกปี (2568–2569)</option><option value="2568">ปี 2568 (52)</option><option value="2569">ปี 2569 (111+)</option><option value="2570">ปี 2570</option></select>
+      <select id="cmFDept" onchange="renderCMTable()"><option value="ALL">ทุกหน่วยงาน (163)</option><option>MMV</option><option>MSC</option><option>MEI</option><option>Instrument</option><option>IT</option><option>โยธา</option><option>POP</option></select>
+      <select id="cmFSt" onchange="renderCMTable()"><option value="ALL">ทุกสถานะ</option><option value="รอดำเนินการ">รอดำเนินการ</option><option value="กำลังดำเนินการ">กำลังดำเนินการ</option><option value="รออะไหล่">รออะไหล่</option><option value="ปิดงาน">ปิดงาน</option></select>
+      <span id="cmCnt" style="font-size:.77rem;color:var(--mu);"></span>
+    </div>
+
+    <div class="tw" style="max-height:360px;">
+      <table class="tr">
+        <thead><tr><th>ปี</th><th>เลขที่คำขอ</th><th>วันที่แจ้ง</th><th>หน่วยงาน</th><th>Tag</th><th>รายละเอียดงาน</th><th>ผู้รับผิดชอบ</th><th>วันที่เสร็จ</th><th>สถานะ</th><th>ลบ</th></tr></thead>
+        <tbody id="cmBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="g2e">
+    <div class="pnl"><div class="pt">กราฟ S-Curve แผนงาน vs ผลงานจริง Re-Comm<span class="sub">ม.ค.–มิ.ย. 2027</span></div><svg id="scSvg" viewBox="0 0 560 215" style="width:100%;height:auto;"></svg></div>
+    <div class="pnl">
+      <div class="pt">แผนแม่บท 6 เดือน สู่เป้าหมาย COD มิถุนายน 2027<span class="sub">5 Stage Gates</span></div>
+      <table class="gt">
+        <thead><tr><th>ขั้นตอน (Stage Gates)</th><th>ม.ค.</th><th>ก.พ.</th><th>มี.ค.</th><th>เม.ย.</th><th>พ.ค.</th><th>มิ.ย.</th></tr></thead>
+        <tbody>
+          <tr><td>S1: ตรวจสภาพเครื่องกล & NDT</td><td class="gp">แผน</td><td class="gp">แผน</td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>S2: ทดสอบไฟฟ้า / VFD / Loop</td><td></td><td class="gp">แผน</td><td class="gp">แผน</td><td></td><td></td><td></td></tr>
+          <tr><td>Area 300 Utilities พร้อมจ่าย</td><td></td><td class="gh">พร้อม</td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>S3: เดินเครื่องเปล่า (Cold Run)</td><td></td><td></td><td class="gp">แผน</td><td class="gp">แผน</td><td></td><td></td></tr>
+          <tr><td>S4: ทดสอบน้ำ & เตาอบ (Wet/Hot)</td><td></td><td></td><td></td><td class="gh">ทดสอบ</td><td class="gh">ทดสอบ</td><td></td></tr>
+          <tr><td>S5: ป้อนแร่ & 72 ชม. (Load Test)</td><td></td><td></td><td></td><td></td><td class="gp">เดินแร่</td><td class="gc">COD</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="pnl"><div class="pt">บัญชีเฝ้าระวังเครื่องจักรวิกฤต (Critical Path Watchlist)<span class="sub">อัปเดตอัตโนมัติ</span></div><div class="wg" id="watchEl"></div></div>
+
+  <!-- Equipment Tracker -->
+  <div class="pnl">
+    <div class="pt">
+      ตารางติดตาม Re-Commissioning รายเครื่อง (คลิก S1–S5 หรือเพิ่มเครื่องจักร)
+      <div style="display:flex;gap:8px;align-items:center;"><span class="sub" id="eqCnt"></span><button class="btn btn-add" onclick="toggleAddEq()">+ เพิ่มเครื่องจักร</button></div>
+    </div>
+    <div class="add-box" id="addEqBox" style="display:none;">
+      <div class="fg">
+        <div class="fgr"><label>รหัส Tag *</label><input id="eTag" placeholder="เช่น P138A" /></div>
+        <div class="fgr"><label>หมวดหมู่</label><select id="eCat"><option>Vessel</option><option>Machine</option><option>Pump</option><option>Conveyor</option><option>Other</option></select></div>
+        <div class="fgr"><label>ระบบ (Area)</label><select id="eArea"></select></div>
+        <div class="fgr" style="grid-column:span 2;"><label>ชื่อและสเปก *</label><input id="eSpec" placeholder="ระบุชื่อและกำลังไฟ..." /></div>
+        <div class="fgr"><label>รุ่น</label><input id="eType" /></div>
+        <div class="fgr"><label>ชุด</label><input id="eQty" type="number" value="1" min="1" /></div>
+        <div class="fgr"><label>วัสดุ</label><input id="eMat" placeholder="C.S" /></div>
+        <div class="fgr"><label>ความสำคัญ</label><select id="eCrit"><option>Standard</option><option>Major</option><option>Critical</option></select></div>
+        <div class="fgr"><button class="btn btn-add" style="width:100%;justify-content:center;" onclick="addEq()">บันทึก</button></div>
+      </div>
+    </div>
+    <div class="flt">
+      <input id="eqQ" placeholder="ค้นหา Tag, ชื่อเครื่องจักร, สเปก..." oninput="renderEqTable()" />
+      <select id="eqFArea" onchange="renderEqTable()"><option value="ALL">ทุกระบบการผลิต</option></select>
+      <select id="eqFCat" onchange="renderEqTable()"><option value="ALL">ทุกหมวด</option><option>Vessel</option><option>Machine</option><option>Pump</option><option>Conveyor</option><option>Other</option></select>
+      <select id="eqFCrit" onchange="renderEqTable()"><option value="ALL">ทุกระดับ</option><option>Critical</option><option>Major</option><option>Standard</option></select>
+      <select id="eqFSt" onchange="renderEqTable()"><option value="ALL">ทุกสถานะ</option><option value="Completed">เสร็จ 100%</option><option value="In Progress">กำลังทำ</option><option value="Not Started">ยังไม่เริ่ม</option></select>
+    </div>
+    <div class="tw">
+      <table class="tr">
+        <thead><tr><th>#</th><th>Tag</th><th>ระบบ</th><th>หมวด</th><th>ชื่อและสเปก</th><th>รุ่น</th><th>ชุด</th><th>วัสดุ</th><th>สารตัวกลาง</th><th>ระดับ</th><th>เป้า</th><th>S1</th><th>S2</th><th>S3</th><th>S4</th><th>S5</th><th>%</th></tr></thead>
+        <tbody id="eqBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const BASE_EQ=[
+["V101","Vessel","Thickener; Ø9000mm; 63m²; 3kW","NXZ-9",1,"C.S","KCl slurry",""],["V102","Vessel","Thickener; Ø15000mm; 176m²; 5.5kW","NXZ-15",1,"C.S","KCl slurry",""],
+["V103","Vessel","Overflow Tank; V=30m³ Ø3000x4500; 22kW","XB3045",1,"C.S","KCl slurry 3~5%",""],["V104","Vessel","Slurry Pond; V=25m³ 3000x3000x2800; 30kW","XB3028",1,"Concrete","KCl slurry 30~35%",""],
+["V105","Vessel","NaCl Slurry Tank; V=20m³ Ø3000x3000; 37kW","XBN3030",1,"C.S","NaCl slurry 40~50%",""],["V106","Vessel","Elevated Tank; V=4m³ Ø1600x2000","",1,"C.S","NaCl slurry 40~50%",""],
+["V107","Vessel","Filtrate Tank; V=20m³ Ø3000x3000; 22kW","XB3030",1,"C.S","NaCl slurry 3~5%",""],["V108A","Vessel","Agent Dissolved Tank; V=3m³; 3kW; 80°C","XB1618",1,"C.S","Flotation agent",""],
+["V108B","Vessel","Agent Storage Tank; V=16m³; 50°C","",1,"FRP","Flotation agent",""],["V109","Vessel","Dosing Tank; V=3m³ Ø1600x1800","",1,"C.S","Flotation agent",""],
+["V110","Vessel","Ore Slurry Agitating Tank; V=20m³; 37kW","",1,"C.S","KCl slurry 40%",""],["V111","Vessel","Size Mixing Tank; V=20m³; 37kW","",1,"C.S","KCl slurry 40%",""],
+["V112","Vessel","Thickener; Ø15000mm; 176m²; 5.5kW","NXZ-15",1,"C.S","NaCl slurry",""],["V113A/B/C/D","Vessel","Vacuum Drain Tank; V=1m³; -0.085MPa","",4,"C.S","NaCl slurry 3~5%","M116"],
+["V114","Vessel","Filtrate Tank; V=20m³ Ø3000x3000; 22kW","XB3030",1,"C.S","NaCl slurry 3~5%",""],["V115","Vessel","Overflow Tank; V=30m³ Ø3000x4500; 22kW","XB3045",1,"C.S","NaCl slurry 3~5%",""],
+["V116","Vessel","Hopper; V=7m³ Ø2000x2000","",1,"C.S","Caustic lime",""],["V117","Vessel","Pre-mixing Tank; V=8m³; 15kW","XB2027",1,"C.S","Curing slurry",""],
+["V118A/B","Vessel","Curing Tank; V=300m³ Ø7500x8500; 75kW","XB7585",2,"C.S","Curing slurry",""],["V119","Vessel","NaCl input Tank; V=10m³; 18.5kW","XB2230",1,"C.S","Curing slurry",""],
+["V120","Vessel","Vacuum Drain Tank; V=7m³; -0.085MPa","",1,"C.S","KCl slurry 3~5%","M117"],["V121","Vessel","Washing Tank; V=15m³; 2x7.5kW","XB205020",1,"C.S","KCl slurry 40%",""],
+["V122","Vessel","Filtrate Tank; V=20m³; 22kW","XB3030",1,"C.S","KCl slurry 3~5%",""],["V123","Vessel","Vacuum Drain Tank; V=2m³; -0.085MPa","",1,"C.S","KCl slurry 3~5%","M118"],
+["V124","Vessel","Filtrate Tank; V=20m³; 22kW","XB3030",1,"C.S","KCl slurry 3~5%",""],["V125","Vessel","Hot Water Tank; V=3m³; Heater 90kW; 80°C","",1,"C.S","Water",""],
+["V126","Vessel","Filtrate Tank; V=20m³; 22kW","XB3030",1,"C.S","KCl solution",""],["V127","Vessel","Water Tank; V=25m³ Ø3000x4000","",1,"FRP","Water",""],
+["V128","Vessel","Return Water Tank; V=25m³ Ø2500x6200","",1,"FRP","Return Water",""],["V129","Vessel","Concentrated Water Tank; V=25m³","",1,"FRP","Concentrated Water",""],
+["V130","Vessel","Water Tank; V=25m³ Ø3000x4000","",1,"FRP","Brine",""],["V131","Vessel","Water Tank; V=25m³ Ø3000x4000","",1,"FRP","Brine",""],
+["V201","Vessel","Hopper; V=3m³","",1,"C.S","","Dryer"],["V202","Vessel","Cyclone Separator","CLT/A-4X7.5",1,"C.S","","Dryer"],
+["V203","Vessel","Hopper; V=1.5m³","",1,"C.S","","Dryer"],["V204","Vessel","Hopper; V=2m³","",1,"S.S","","Packing"],
+["M101","Machine","Screw Washer; 1950x8000; 30kW","XY-2000X8000",1,"C.S","Ore slurry","No weir"],["M102","Machine","Screw Washer; 1950x8000; 30kW","XY-2000X8000",1,"C.S","Ore slurry","With weir"],
+["M103","Machine","Screw Washer; 1950x8000; 30kW","XY-2000X8000",1,"C.S","Ore slurry","No weir"],["M104","Machine","Screw Washer; 1950x8000; 30kW","XY-2000X8000",1,"C.S","Ore slurry","No weir"],
+["M105","Machine","Screw Washer; 1950x8000; 30kW","XY-2000X8000",1,"C.S","Ore slurry","No weir"],["M106","Machine","Screw Washer; 1950x8000; 30kW","XY-2000X8000",1,"C.S","Ore slurry","No weir"],
+["M107","Machine","Screen; 3.0x7.3m; 2 Decks; 75kW","SLK3073W",1,"C.S/PU","Ore slurry",""],["M108","Machine","Rod Mill; Ø1800x3500; 13t; 132kW","GMBZ1835",1,"C.S","Ore slurry",""],
+["M109","Machine","Screw Washer; 1950x8000; 30kW","XY-2000X8000",1,"C.S","Ore slurry","With weir"],["M110","Machine","Screw Washer; 1950x8000; 30kW","XY-2000X8000",1,"C.S","Ore slurry","With weir"],
+["M111A/B/C","Machine","Two-stage Pusher Centrifuge; 55+30kW","HR630-NA",3,"316L/2507","NaCl slurry",""],["M112-M115","Machine","Flotator (8 cells); Total 306.6kW","XCF16/KYF16",8,"C.S","Ore slurry",""],
+["M116","Machine","Belt Vacuum Filter; 32m²; 15kW","DU32-2000",1,"C.S","NaCl slurry",""],["M117","Machine","Vacuum Belt Filter; 60m²; 22kW","DU60-3000",1,"C.S","KCl slurry",""],
+["M118","Machine","Vacuum Belt Filter; 24m²; 15kW","DU24-2000",1,"C.S","KCl slurry",""],["M119A/B/C","Machine","Two-stage Pusher Centrifuge; 55+30+5.5kW","HR630-NA",3,"316L/2507","KCl slurry",""],
+["M120","Machine","Self-cleaning Filter; 30m²; 0.4MPa","SCF-35",1,"C.S/FRP","Process Water",""],["M121A/B","Machine","Self-cleaning Filter; 40m²; 0.4MPa","SCF-40",2,"C.S/FRP","Process Water",""],
+["M122","Machine","Amine Removal Tower; V=40m³","HEART-120T",1,"C.S/S.S","NaCl slurry 30%",""],["M201","Machine","Rotary Dryer; Ø2400x20000; 30kW; 700°C","SD2420",1,"C.S","KCl","Dryer"],
+["M203A/B","Machine","Granulator; 10t/h; Total 850kW","",2,"C.S","KCl",""],["M204","Machine","Packing Machine; 50kg/bag; ~12kW","",1,"S.S/C.S","KCl granule",""],
+["M301","Machine","Cooling Tower; 100m³/h; ~12kW","",1,"FRP/C.S","Water",""],["M302A/B","Machine","Air Compressor; 900m³/h @7bar; 75kW","",2,"C.S","Air",""],
+["P101A/B","Pump","Slurry Pump; 36/47m³/h; 55kW VFD","50ZJ-I-A46",2,"GLH-1","Ore slurry 20%",""],["P102A/B","Pump","Slurry Pump; 79/103m³/h; 90kW VFD","80ZJ-I-A52",2,"GLH-1","Ore slurry 40%",""],
+["P103A/B","Pump","Slurry Pump; 59/77m³/h; 55kW VFD","50ZJ-I-A46",2,"GLH-1","KCl slurry 3~5%",""],["P104A/B","Pump","Slurry Pump; 25/32m³/h; 22kW VFD","GHZ65-40-250",2,"2205","Ore slurry 30~35%",""],
+["P105A/B","Pump","Slurry Pump; 36/47m³/h; 55kW VFD","50ZJ-I-A46",2,"GLH-1","NaCl slurry 40%",""],["P106A/B","Pump","Slurry Pump; 31/40m³/h; 22kW VFD","50ZJ-I-A33",2,"GLH-1","NaCl slurry 3~5%",""],
+["P107A/B","Pump","Agent Pump; 5/7m³/h; 11kW; 80°C","IH40-32-200",2,"316L","Flotation agent",""],["P108","Pump","Dosing Pump; 2/3m³/h; 2.2kW VFD","ZGJ-D3200/0.5",1,"304","Flotation agent",""],
+["P109A/B","Pump","Slurry Pump; 29/38m³/h; 45kW VFD","50ZJ-I-A46",2,"GLH-1","NaCl slurry 30%",""],["P110","Pump","Water Ring Vacuum Pump; 94m³/min; 110kW","2BE3 400-110",1,"C.S","Air",""],
+["P111A/B","Pump","Slurry Pump; 40/52m³/h; 45kW VFD","50ZJ-I-A46",2,"GLH-1","NaCl slurry 3~5%",""],["P112A/B","Pump","Slurry Pump; 44/57m³/h; 18.5kW VFD","65ZJ-I-A30",2,"GLH-1","NaCl slurry 3~5%",""],
+["P113A/B","Pump","Slurry Pump; 70/100m³/h; 45kW VFD","80ZJ-I-A36",2,"GLH-1","Curing slurry",""],["P115","Pump","Water Ring Vacuum Pump; 233m³/min; 280kW","2BE3 520-280",1,"C.S","Air",""],
+["P116A/B","Pump","Slurry Pump; 28/37m³/h; 22kW VFD","50ZJ-I-A33",2,"GLH-1","KCl slurry 40%",""],["P117A/B","Pump","Slurry Pump; 20/26m³/h; 18.5kW VFD","50ZJ-I-A33",2,"GLH-1","KCl slurry 3~5%",""],
+["P118A/B","Pump","Water Ring Vacuum Pump; 68m³/min; 90kW","2BE3 400-90",2,"C.S","Air",""],["P119A/B","Pump","Slurry Pump; 20/26m³/h; 15kW VFD","40ZJ-I-A19",2,"GLH-1","KCl slurry 3~5%",""],
+["P120A/B","Pump","Hot Water Pump; 5/7m³/h; 1.5kW; 80°C","GTW40-160B",2,"HT200","Water",""],["P121A/B","Pump","Pump; 12m³/h; H=70m; 18.5kW","IH50-32-250",2,"316L","NaCl slurry 3~5%",""],
+["P122A/B","Pump","Water Pump; 30m³/h; H=84m; 37kW","IH80-50-250",2,"316L","Water",""],["P123","Pump","Back-flushing Pump; 50m³/h; 7.5kW","IH80-65-125",1,"316L","Water",""],
+["P124A/B","Pump","Charging Pump; 35/50m³/h; 22kW","50ZJ-I-A33",2,"GLH-1","KCl solution",""],["P125A/B","Pump","Concentrated Water Pump; 7/15m³/h; 22kW","IH65-40-250",2,"316L","KCl solution",""],
+["L101","Conveyor","Belt Conveyor; B=500mm, L=6m","TD75",1,"C.S","Ore",""],["L102","Conveyor","Belt Conveyor; B=500mm, L=15m","TD75",1,"C.S","Ore",""],
+["L103","Conveyor","Belt Conveyor; B=500mm, L=16m","TD75",1,"C.S","NaCl",""],["L104","Conveyor","Belt Conveyor; B=500mm, L=111m","TD75",1,"C.S","NaCl",""],
+["L105","Conveyor","Belt Conveyor; B=500mm, L=7m","TD75",1,"C.S","Tailing",""],["L106","Conveyor","Belt Conveyor; B=500mm, L=7m","TD75",1,"C.S","Tailing",""],
+["L107","Conveyor","Belt Conveyor; B=500mm, L=16m","TD75",1,"C.S","KCl",""],["L108","Conveyor","Belt Conveyor; B=500mm, L=45m","TD75",1,"C.S","KCl",""],
+["L201","Conveyor","Belt Conveyor; L=12m; 7.5kW","D600",1,"C.S","KCl","Dryer"],["L202","Conveyor","Bucket Elevator; 7.1m; 7.5kW","NE315",1,"C.S","KCl","Dryer"],
+["L203","Conveyor","Screw Conveyor; Ø300mm, L=6m","LS300",1,"C.S","KCl",""],["L206","Conveyor","Belt Conveyor; B=500mm, L=25m","TD75",1,"C.S","KCl",""],
+["L207","Conveyor","Large inclination Belt Conveyor; L=25m","TD75",1,"C.S","KCl",""],["L208","Conveyor","Belt Conveyor; B=500mm, L=15m","TD75",1,"C.S","KCl",""],
+["L209","Conveyor","Belt Conveyor; B=500mm, L=108m","TD75",1,"C.S","KCl",""],
+["C101","Other","Blower; 100m³/min; 90kW","C100-1.35",1,"C.S","Air","Flotator"],["C201","Other","Blower; 6500m³/h; 7.5kW","5-60 No5A",1,"C.S","Air","Dryer"],
+["C202","Other","Draught Fan; 25000m³/h; 75kW","5-47",1,"C.S","Air","Dryer"],["C203","Other","Blower; 18000m³/h; 75kW","9-19",1,"C.S","Air","Dryer"],
+["C204","Other","Draught Fan; 20000m³/h; 30kW","9-26",1,"C.S","Air","Dryer"],["X101","Other","Hydrocyclone; 25m³/h","FX150",2,"PU","Ore slurry",""],
+["X102-106","Other","Baffle Mixer","",5,"","","ECUST"],["X201","Other","Burner","WM-G30",1,"","","Dryer"],
+["X202","Other","Airlock; 2.2kW","YJD350*350",1,"C.S","","Dryer"],["X203","Other","Vibrating Feeder","LD-400",1,"C.S","","Dryer"],
+["X204","Other","Airlock; 2.2kW","YJD350*350",1,"C.S","","Dryer"],["X205","Other","Airlock; 1.5kW","YJD260*260",1,"C.S","","Dryer"],
+["X206","Other","Bag-type Dust Collector; 420m²/h; 1.5kW","DMC396",1,"C.S","","Dryer"],["X207","Other","Airlock; 1.1kW","YJD260*260",1,"C.S","","Dryer"],
+["X208","Other","Airlock; 3kW","YJD350*350",1,"C.S","","Dryer"],["X209","Other","Airlock; 1.5kW","DS-400",1,"C.S","","Dryer"],
+["X210","Other","Bag-fluidized Bed","GLWN7.5",1,"C.S","","Dryer"],["X211","Other","Air Filter; 4.2m²","QT400",1,"C.S","","Dryer"],
+["X212","Other","Airlock; 2.2kW","YJD350*350",1,"C.S","","Dryer"],["F201","Other","Hot Blast Stove; Q=3200000kcal/h","YQL300",1,"C.S","","Dryer"]
+];
+
+// ข้อมูลใบแจ้งซ่อม CM จริงจาก Excel (ปี 2568: 52 รายการ + ปี 2569: 111 รายการ = 163 รายการ)
+// [yr, wr, date, dept, tag, desc, resp, doneDate, status]
+const BASE_CM=[
+["2568","2510-0122","23/10/2568","MMV","P121A","Potash 211 ชั้น 1 Pomp P121A ยางดับปลิ้งชำรุด","พงศธร ภาแกดำ","21/1/2569","ปิดงาน"],
+["2568","2510-0123","23/10/2568","MMV","M101","Potash 211 ชั้น 4 เครื่องล้างแร่ M101 แบริ่งเพลาปั่นชำรุด","ณรงค์ เชิงกระโทก","","รอดำเนินการ"],
+["2568","2510-0124","23/10/2568","MMV","M102","Potash 211 ชั้น 4 เครื่องล้างแร่ M102 แบริ่งเพลาปั่นชำรุด","ณรงค์ เชิงกระโทก","","รอดำเนินการ"],
+["2568","2510-0125","23/10/2568","MMV","M103","Potash 211 ชั้น 4 เครื่องล้างแร่ M103 แบริ่งเพลาปั่นชำรุด","ณรงค์ เชิงกระโทก","","รอดำเนินการ"],
+["2568","2510-0126","23/10/2568","MMV","M104","Potash 211 ชั้น 4 เครื่องล้างแร่ M104 แบริ่งเพลาปั่นชำรุด","ณรงค์ เชิงกระโทก","","รอดำเนินการ"],
+["2568","2510-0127","23/10/2568","MMV","M105","Potash 211 ชั้น 4 เครื่องล้างแร่ M105 แบริ่งเพลาปั่นชำรุด","พงศธร ภาแกดำ","","รอดำเนินการ"],
+["2568","2510-0128","23/10/2568","MMV","M106","Potash 211 ชั้น 4 เครื่องล้างแร่ M106 แบริ่งเพลาปั่นชำรุด","พงศธร ภาแกดำ","","รอดำเนินการ"],
+["2568","2510-0129","23/10/2568","MMV","M109","Potash 211 ชั้น 2 เครื่องล้างแร่ M109 แบริ่งเพลาปั่นชำรุด","พงศธร ภาแกดำ","","รอดำเนินการ"],
+["2568","2510-0130","23/10/2568","MMV","M110","Potash 211 ชั้น 2 เครื่องล้างแร่ M110 แบริ่งเพลาปั่นชำรุด","พงศธร ภาแกดำ","","รอดำเนินการ"],
+["2568","2510-0131","23/10/2568","MMV","M113/2","Potash 211 ชั้น 4 Flotator M113/2 ใบกวนมีเสียงดังผิดปกติ","ณรงค์ เชิงกระโทก","15/1/2569","ปิดงาน"],
+["2568","2510-0132","23/10/2568","MMV","M113/5","Potash 211 ชั้น 4 Flotator M113/5 ใบกวนมีเสียงดังผิดปกติ","พงศธร ภาแกดำ","21/1/2569","ปิดงาน"],
+["2568","2510-0133","23/10/2568","MMV","V101","Potash 211 Thickener Tank V101 มีน้ำมันไฮดรอลิครั่วซึม","ณรงค์ เชิงกระโทก","15/1/2569","ปิดงาน"],
+["2568","2510-0134","23/10/2568","MMV","V102","Potash 211 Thickener Tank V102 มีน้ำมันไฮดรอลิครั่วซึม","ณรงค์ เชิงกระโทก","15/1/2569","ปิดงาน"],
+["2568","2510-0135","23/10/2568","MMV","V112","Potash 211 Thickener Tank V112 มีน้ำมันไฮดรอลิครั่วซึม","พงศธร ภาแกดำ","21/1/2569","ปิดงาน"],
+["2568","2510-0136","23/10/2568","MMV","V111","Potash 211 ชั้น 4 ถังรวมหัวแร่ V111 ใบกวนมีเสียงดังผิดปกติ","ณรงค์ เชิงกระโทก","15/1/2569","ปิดงาน"],
+["2568","2510-0137","23/10/2568","MMV","V115","Potash 211 ถังน้ำล้น V115 เพลาใบกวนติด","พงศธร ภาแกดำ","24/9/2569","ปิดงาน"],
+["2568","2510-0138","23/10/2568","MMV","V121A","Potash 211 ชั้น 3 ถังล้างหัวแร่ V121A ไม่มีมอเตอร์ใบกวน","พงศธร ภาแกดำ","24/9/2569","ปิดงาน"],
+["2568","2510-0139","23/10/2568","MMV","M107","Potash 211 ชั้น 3 เครื่องคัดขนาดแร่ M107 ยางรองแท่นเครื่องไม่อยู่ในสภาพใช้งาน","ณรงค์ เชิงกระโทก","24/9/2569","ปิดงาน"],
+["2568","2510-0140","23/10/2568","MMV","P134B","Potash 211 ปั๊มน้ำหล่อเย็น P134B เพลาปั๊มน้ำติด","ณรงค์ เชิงกระโทก","15/1/2569","ปิดงาน"],
+["2568","2510-0141","23/10/2568","MMV","M111A","Potash 211 ชั้น 2 เครื่องสลัดน้ำ M111A หม้อปั่นไม่ได้ศูนย์ใบด้านในเบียด","พงศธร ภาแกดำ","21/1/2569","ปิดงาน"],
+["2568","2510-0142","23/10/2568","MMV","M111B","Potash 211 ชั้น 2 เครื่องสลัดน้ำ M111B หม้อปั่นไม่ได้ศูนย์ใบด้านในเบียด","พงศธร ภาแกดำ","21/1/2569","ปิดงาน"],
+["2568","2510-0143","23/10/2568","MMV","M111C","Potash 211 ชั้น 2 เครื่องสลัดน้ำ M111C หม้อปั่นไม่ได้ศูนย์ใบด้านในเบียด","พงศธร ภาแกดำ","21/1/2569","ปิดงาน"],
+["2568","2510-0144","23/10/2568","MMV","M119A","Potash 211 ชั้น 2 เครื่องสลัดน้ำ M119A หม้อปั่นไม่ได้ศูนย์ ใบด้านในเบียด ยางคัปปลิ้งชำรุด","ณรงค์ เชิงกระโทก","15/1/2569","ปิดงาน"],
+["2568","2510-0145","23/10/2568","MMV","M119B","Potash 211 ชั้น 2 เครื่องสลัดน้ำ M119B หม้อปั่นไม่ได้ศูนย์ ใบด้านในเบียด ยางคัปปลิ้งชำรุด","ณรงค์ เชิงกระโทก","15/1/2569","ปิดงาน"],
+["2568","2510-0146","23/10/2568","MMV","M119C","Potash 211 ชั้น 2 เครื่องสลัดน้ำ M119C ไม่มีชุดสกรูหน้าเครื่อง","ณรงค์ เชิงกระโทก","15/1/2569","ปิดงาน"],
+["2568","2510-0147","23/10/2568","MMV","P122A","Potash 211 Process Water Pump P122A มีเสียงดัง Mech seal รั่ว","ณรงค์ เชิงกระโทก","15/1/2569","ปิดงาน"],
+["2568","2510-0148","23/10/2568","MMV","P122B","Potash 211 Process Water Pump P122B ยางคัปปลิ้งชำรุด","ณรงค์ เชิงกระโทก","24/9/2569","ปิดงาน"],
+["2568","2510-0149","23/10/2568","MMV","M117","Potash 211 ชั้น 3 เครื่องกรองหางแร่ M117 ท่อน้ำ Sealing รั่ว","","","รอดำเนินการ"],
+["2568","2510-0150","23/10/2568","MMV","P118","Potash 211 ปั๊มสูญญากาศ P118 ท่อน้ำหล่อเย็นผุชำรุด","","","รอดำเนินการ"],
+["2568","2510-0151","23/10/2568","MMV","P101B","Potash 211 ปั๊มน้ำแร่ดิบ P101B เพลาปั๊มน้ำติด","","15/1/2569","ปิดงาน"],
+["2568","2510-0152","23/10/2568","MMV","P104A","Potash 211 ปั๊มน้ำแร่ดิบ P104A เพลาปั๊มน้ำติด","","21/1/2569","ปิดงาน"],
+["2568","2510-0153","23/10/2568","MMV","P108","Potash 211 ปั๊มเติมสารลอยแร่ P108 ปั๊มน้ำชำรุด","","","รอดำเนินการ"],
+["2568","2510-0154","23/10/2568","MMV","P112A","Potash 211 ปั๊มน้ำหางแร่ P112A เพลาปั๊มน้ำติด","","21/1/2569","ปิดงาน"],
+["2568","2510-0155","23/10/2568","MMV","P112B","Potash 211 ปั๊มน้ำหางแร่ P112B เพลาปั๊มน้ำติด","พงศธร ภาแกดำ","24/9/2569","ปิดงาน"],
+["2568","2510-0156","23/10/2568","MMV","P124A","Potash 211 ปั๊มน้ำผลิต P124A ปั๊มน้ำเสียงดังผิดปกติ","","15/1/2568","ปิดงาน"],
+["2568","2510-0157","23/10/2568","MMV","P124B","Potash 211 ปั๊มน้ำผลิต P124B ปั๊มน้ำเสียงดังผิดปกติ","พงศธร ภาแกดำ","24/9/2569","ปิดงาน"],
+["2568","2510-0158","23/10/2568","MMV","P136A","Potash 211 ปั๊มน้ำสะอาด P136A ไม่มีสาย Sealing","","21/1/2569","ปิดงาน"],
+["2568","2510-0159","23/10/2568","MMV","P136B","Potash 211 ปั๊มน้ำสะอาด P136B ไม่มีสาย Sealing","","15/1/2569","ปิดงาน"],
+["2568","2510-0160","23/10/2568","MMV","P137A","Potash 211 ปั๊มน้ำผลิต P137A ยางคัปปลิ้งชำรุด","","21/1/2569","ปิดงาน"],
+["2568","2510-0161","23/10/2568","MMV","P137B","Potash 211 ปั๊มน้ำผลิต P137B ไม่มีมอเตอร์ปั๊มน้ำ","","","รอดำเนินการ"],
+["2568","2510-0162","23/10/2568","MMV","L101","Potash 211 สายพานลำเลียง L101 ถูกโยกย้ายไปใช้โรงงานเกลือ","","","รอดำเนินการ"],
+["2568","2510-0163","23/10/2568","MMV","L102","Potash 211 สายพานลำเลียง L102 โครงแครี่ไม่ครบ","พงศธร ภาแกดำ","24/9/2569","ปิดงาน"],
+["2568","2510-0164","23/10/2568","MMV","L105","Potash 211 สายพานลำเลียง L105 ไม่มีมอเตอร์","","","รอดำเนินการ"],
+["2568","2510-0165","23/10/2568","MMV","L108","Potash 211 สายพานลำเลียง L108 ลูกโรลเลอร์ไม่หมุน","","15/1/2569","ปิดงาน"],
+["2568","2510-0166","23/10/2568","MEI","C801","Dryer 212 พัดลมร้อน C801 ไม่มีพัดลมท้ายมอเตอร์","รัฐธรรมนูญ พลอยเพ็ชร","","รอดำเนินการ"],
+["2568","2510-0167","23/10/2568","MEI","X209","Dryer 212 มอเตอร์ Breaker X209 มอเตอร์มีเสียงดังผิดปกติ","รัฐธรรมนูญ พลอยเพ็ชร","","รอดำเนินการ"],
+["2568","2510-0168","23/10/2568","MEI","Belt 6","Dryer 212 สายพานลำเลียง Belt 6 ไม่มีมอเตอร์สายพานลำเลียง","รัฐธรรมนูญ พลอยเพ็ชร","","รอดำเนินการ"],
+["2568","2510-0169","23/10/2568","MMV","CV-01-M1","โรงเก็บแร่ 210 สายพานลำเลียง CV-01-M1 เพลาสายพานติด","","","รอดำเนินการ"],
+["2568","2510-0170","23/10/2568","MMV","CV-01-M2","โรงเก็บแร่ 210 สายพานลำเลียง CV-01-M2 เพลาสายพานติด","","","รอดำเนินการ"],
+["2568","2510-0171","23/10/2568","MMV","CV-01-M3","โรงเก็บแร่ 210 สายพานลำเลียง CV-01-M3 เพลาสายพานติด","","","รอดำเนินการ"],
+["2568","2510-0172","23/10/2568","MMV","CV-01-M4","โรงเก็บแร่ 210 สายพานลำเลียง CV-01-M4 ไม่ได้ประกอบชุดขับสายพาน","","","รอดำเนินการ"],
+["2568","2510-0178","24/10/2568","MMV","PW1602","Potash 211 ชั้น 3 PW1602 Process Water Pipe มีรอยแตกและรั่ว","","","รอดำเนินการ"],
+
+["2569","2607-0001","1/7/2569","MMV","M116","ชั้น 2 อาคาร 211 M116 เครื่องกรองหางแร่-3 ตรวจเช็คลูกปืนมอเตอร์เกียร์","","","รอดำเนินการ"],
+["2569","2607-0002","1/7/2569","MMV","M118","ชั้น 3 อาคาร 211 M118 เครื่องกรองหัวแร่-2 ตรวจเช็คลูกปืนมอเตอร์เกียร์","","","รอดำเนินการ"],
+["2569","2607-0003","1/7/2569","MMV","C202","Dryer 212 C202 พัดลมดูดอากาศ-1 ไม่ได้ถอดคัปปลิ้งเทสระบบมอเตอร์","","เสร็จ","ปิดงาน"],
+["2569","2607-0004","1/7/2569","MMV","C203","Dryer 212 C203 พัดลมเย็น ไม่ได้ถอดคัปปลิ้งเทสระบบมอเตอร์","","เสร็จ","ปิดงาน"],
+["2569","2607-0005","1/7/2569","MMV","C204","Dryer 212 C204 พัดลมดูดอากาศ-2 ไม่ได้ถอดคัปปลิ้งเทสระบบมอเตอร์","","เสร็จ","ปิดงาน"],
+["2569","2607-0006","1/7/2569","POP","M120","ชั้น 2 อาคาร 211 M120 เครื่องกรองน้ำผลิต ถอดล้างชุดถัง Cleaning Filter","นิวัฒน์ชัย","","รอดำเนินการ"],
+["2569","2607-0007","1/7/2569","POP","M121A","ชั้น 1 อาคาร 211 M121A เครื่องกรองน้ำเกลือ A ถอดล้างชุดถัง Cleaning Filter","นิวัฒน์ชัย","","รอดำเนินการ"],
+["2569","2607-0008","1/7/2569","POP","M121B","ชั้น 1 อาคาร 211 M121B เครื่องกรองน้ำเกลือ B ถอดล้างชุดถัง Cleaning Filter","นิวัฒน์ชัย","","รอดำเนินการ"],
+["2569","2607-0009","1/7/2569","MMV","CV-01-M5","ชั้น 1 อาคาร 211 CV-01-M5 Conveyor เพลาสายพานลำเลียงติด","","","รอดำเนินการ"],
+["2569","2607-0010","1/7/2569","MMV","CV-01-M6","ชั้น 4 อาคาร 211 CV-01-M6 Conveyor เพลาสายพานลำเลียงติด","","","รอดำเนินการ"],
+["2569","2607-0011","1/7/2569","MEI","L104","ชั้น 2 อาคาร 211 L104 สายพานลำเลียง-10 ไม่ได้ทำการเทสระบบมอเตอร์","รัฐธรรมนูญ พลอยเพ็ชร","","รอดำเนินการ"],
+["2569","2607-0012","1/7/2569","MEI","L107","ชั้น 3 อาคาร 211 L107 สายพานลำเลียง-3 ไม่ได้ทำการเทสระบบมอเตอร์","รัฐธรรมนูญ พลอยเพ็ชร","","รอดำเนินการ"],
+["2569","2607-0013","1/7/2569","MMV","L109","ชั้น 2 อาคาร 211 L109 สายพานลำเลียง-12 โครงสร้างถูกถอดออกยังไม่ได้ติดตั้ง","","","รอดำเนินการ"],
+["2569","2607-0014","1/7/2569","MMV","M112","ชั้น 4 อาคาร 211 M112 เครื่องลอยแร่-1 เทสระบบมอเตอร์ขับทุกตัว","","เสร็จ","ปิดงาน"],
+["2569","2607-0015","1/7/2569","MMV","M114","ชั้น 4 อาคาร 211 M114 เครื่องลอยแร่-3 เทสระบบมอเตอร์ขับทุกตัว","","เสร็จ","ปิดงาน"],
+["2569","2607-0016","1/7/2569","MMV","M115","ชั้น 4 อาคาร 211 M115 เครื่องลอยแร่-4 เทสระบบมอเตอร์ขับทุกตัว","","เสร็จ","ปิดงาน"],
+["2569","2607-0017","1/7/2569","MMV","P104B","ชั้น 1 อาคาร 211 P104B ปั๊มน้ำแร่ดิบ-4B ไม่ได้ถอดคัปปลิ้งเทสมอเตอร์","","เสร็จ","ปิดงาน"],
+["2569","2607-0018","1/7/2569","Instrument","P105B","ชั้น 1 อาคาร 211 P105B ปั๊มน้ำเกลือเม็ด-2B DCS ไม่พบ Feedback STOP Motor","ภาคภูมิ กินขุนทด","","รอดำเนินการ"],
+["2569","2607-0019","1/7/2569","MMV","P107B","ชั้น 1 อาคาร 211 P107B ปั๊มสารลอยแร่-2B แก้ไขฐานมอเตอร์/ฉนวนต่ำ","พงศธร ภาแกดำ","24/9/2569","ปิดงาน"],
+["2569","2607-0020","1/7/2569","MMV","P110","ชั้น 1 อาคาร 211 P110 ปั๊มสุญญากาศ-3 ไม่ได้ถอดสายพานเทสระบบมอเตอร์","พงศธร ภาแกดำ","17/8/2569","ปิดงาน"],
+["2569","2607-0021","1/7/2569","MMV","P115","ชั้น 1 อาคาร 211 P115 ปั๊มสุญญากาศ-1 ไม่ได้ถอดสายพานเทสระบบมอเตอร์","พงศธร ภาแกดำ","17/8/2569","ปิดงาน"],
+["2569","2607-0022","1/7/2569","MMV","P123","ชั้น 1 อาคาร 211 P123 ปั๊มน้ำผลิต-2 ไม่ได้ถอดคัปปลิ้ง/ขดลวดโอห์มต่ำ","พงศธร ภาแกดำ","24/9/2569","ปิดงาน"],
+["2569","2607-0023","1/7/2569","MMV","P125A","ชั้น 1 อาคาร 211 P125A ปั๊มน้ำผลิต-4A ไม่ได้ถอดคัปปลิ้งเทสมอเตอร์","","","ปิดงาน"],
+["2569","2607-0024","1/7/2569","MMV","P125B","ชั้น 1 อาคาร 211 P125B ปั๊มน้ำผลิต-4B ไม่ได้ถอดคัปปลิ้งเทสมอเตอร์","","","ปิดงาน"],
+["2569","2607-0025","1/7/2569","MMV","P126A","ชั้น 1 อาคาร 211 P126A ปั๊มสารลอยแร่-1A ไม่ได้ถอดคัปปลิ้งเทสมอเตอร์","","","ปิดงาน"],
+["2569","2607-0026","1/7/2569","MMV","P126B","ชั้น 1 อาคาร 211 P126B ปั๊มสารลอยแร่-1B ไม่ได้ถอดคัปปลิ้งเทสมอเตอร์","","","ปิดงาน"],
+["2569","2607-0027","1/7/2569","MMV","P127A","ชั้น 1 อาคาร 211 P127A ปั๊มน้ำเกลือเม็ด-1A ไม่ได้ถอดสายพานเทสมอเตอร์","","","ปิดงาน"],
+["2569","2607-0028","1/7/2569","MMV","P127B","ชั้น 1 อาคาร 211 P127B ปั๊มน้ำเกลือเม็ด-1B ไม่ได้ถอดสายพานเทสมอเตอร์","","","ปิดงาน"],
+["2569","2607-0029","1/7/2569","Instrument","P128A","ชั้น 1 อาคาร 211 P128A ปั๊มน้ำเกลือ-3A ไม่สามารถสั่ง Start ผ่าน DCS","ภาคภูมิ กินขุนทด","","รอดำเนินการ"],
+["2569","2607-0030","1/7/2569","Instrument","P128B","ชั้น 1 อาคาร 211 P128B ปั๊มน้ำเกลือ-3B ไม่สามารถสั่ง Start ผ่าน DCS","ภาคภูมิ กินขุนทด","","รอดำเนินการ"],
+["2569","2607-0031","1/7/2569","MMV","P129A","ชั้น 1 อาคาร 211 P129A ปั๊มน้ำเกลือ-4A ไม่ได้ถอดคัปปลิ้งเทสมอเตอร์","","","ปิดงาน"],
+["2569","2607-0032","1/7/2569","MMV","P129B","ชั้น 1 อาคาร 211 P129B ปั๊มน้ำเกลือ-4B ไม่ได้ถอดคัปปลิ้งเทสมอเตอร์","","","ปิดงาน"],
+["2569","2607-0033","1/7/2569","Instrument","P130A","ชั้น 1 อาคาร 211 P130A ปั๊มน้ำเกลือ-2A ไม่สามารถสั่ง Start ผ่าน DCS","ภาคภูมิ กินขุนทด","","รอดำเนินการ"],
+["2569","2607-0034","1/7/2569","Instrument","P130B","ชั้น 1 อาคาร 211 P130B ปั๊มน้ำเกลือ-2B ไม่สามารถสั่ง Start ผ่าน DCS","ภาคภูมิ กินขุนทด","","รอดำเนินการ"],
+["2569","2607-0035","1/7/2569","MMV","P131A","ชั้น 1 อาคาร 211 P131A ปั๊มน้ำเกลือ-1A ไม่ได้ถอดคัปปลิ้ง/มอเตอร์เสียงดัง","พงศธร ภาแกดำ","24/9/2569","ปิดงาน"],
+["2569","2607-0036","1/7/2569","MMV","P133A","ชั้น 1 อาคาร 211 P133A ปั๊มน้ำหล่อเย็น-2A ไม่ได้ถอดคัปปลิ้งเทสมอเตอร์","พงศธร ภาแกดำ","24/9/2569","ปิดงาน"],
+["2569","2607-0037","1/7/2569","MMV","P133B","ชั้น 1 อาคาร 211 P133B ปั๊มน้ำหล่อเย็น-2B เพลาปั๊มติดไม่สามารถหมุนได้","พงศธร ภาแกดำ","24/9/2569","ปิดงาน"],
+["2569","2607-0038","1/7/2569","MMV","P134A","ชั้น 1 อาคาร 211 P134A ปั๊มน้ำหล่อเย็น-1A ไม่ได้ถอดคัปปลิ้งเทสมอเตอร์","พงศธร ภาแกดำ","24/9/2569","ปิดงาน"],
+["2569","2607-0039","1/7/2569","MMV","P134B","ชั้น 1 อาคาร 211 P134B ปั๊มน้ำหล่อเย็น-1B เพลาปั๊มติดไม่สามารถหมุนได้","พงศธร ภาแกดำ","24/9/2569","ปิดงาน"],
+["2569","2607-0040","1/7/2569","MMV","M122","ชั้น 1 อาคาร 211 M122 ถังล้างเกลือเม็ด ไม่ได้ถอดคัปปลิ้งเทสมอเตอร์","","","ปิดงาน"],
+["2569","2607-0041","1/7/2569","MMV","V103","ชั้น 1 อาคาร 211 V103 ถังน้ำล้น-1 เพลาใบกวนติด","พงศธร ภาแกดำ","24/9/2569","ปิดงาน"],
+["2569","2607-0042","1/7/2569","MEI","V108A","ชั้น 1 อาคาร 211 V108A ถังละลายสารลอยแร่ ติดตั้งถังใหม่","รัฐธรรมนูญ พลอยเพ็ชร","","รอดำเนินการ"],
+["2569","2607-0043","1/7/2569","MEI","V125","ชั้น 1 อาคาร 211 V125 ถังน้ำร้อน ขดลวดทำความร้อน Tank ชำรุด","รัฐธรรมนูญ พลอยเพ็ชร","","รอดำเนินการ"],
+["2569","2608-0003","3/8/2569","โยธา","สโตร์ 2","อาคารสโตร์ 2 ขอติดตั้งกำแพงตาข่ายทางขึ้นบันได","พีรวุฒิ สงวนวงศ์ชัย","","รอดำเนินการ"],
+["2569","2608-0028","6/8/2569","MMV","Air Tank","ห้องปั๊มลม โรงงานโพแทช 1 ถังเก็บลมไม่มี Auto Drain","พงศธร ภาแกดำ","17/8/2569","ปิดงาน"],
+["2569","2608-0051","10/8/2569","MMV","PVC Pipe","หน้าโรงงานโพแทช 1 ท่อน้ำ PVC ทำโครงสร้างเหล็กครอบ 3 จุด","อนุรักษ์ บุกขุนทด","25/8/2569","ปิดงาน"],
+["2569","2608-0147","27/8/2569","โยธา","WH1","โกดังเก็บแร่ 1 แจ้งมีน้ำไหลซึมออกนอกอาคาร","พีรวุฒิ สงวนวงศ์ชัย","","รอดำเนินการ"],
+["2569","2608-0148","27/8/2569","โยธา","WH1","โกดัง 1 เปลี่ยนแผ่นสมาร์ทบอร์ดใต้ชายคาเป็นแผ่น HDPE","พีรวุฒิ สงวนวงศ์ชัย","","รอดำเนินการ"],
+["2569","2609-0013","2/9/2569","MMV","P109A/B","Tank Area P109A/B ปั๊มน้ำหางแร่ ท่อทางดูดและทางจ่ายผุชำรุด","","","ปิดงาน"],
+["2569","2609-0019","4/9/2569","MEI","อาคาร KCL","ห้องล็อกเกอร์ KCL ไฟแสงสว่างไม่ติด 2 หลอด","รัฐธรรมนูญ พลอยเพ็ชร","27/10/2569","ปิดงาน"],
+["2569","2609-0020","4/9/2569","MEI","อาคาร KCL","ห้องน้ำหญิงชั้น 1 KCL ไฟแสงสว่างไม่ติด 2 หลอด","รัฐธรรมนูญ พลอยเพ็ชร","27/10/2569","ปิดงาน"],
+["2569","2609-0021","4/9/2569","MEI","อาคาร KCL","ห้องน้ำชายชั้น 1 KCL ไฟแสงสว่างไม่ติด 2 หลอด","รัฐธรรมนูญ พลอยเพ็ชร","27/10/2569","ปิดงาน"],
+["2569","2609-0022","4/9/2569","MEI","DCS KCL","ห้องควบคุม DCS KCL ไฟแสงสว่างไม่ติด 4 หลอด","รัฐธรรมนูญ พลอยเพ็ชร","27/10/2569","ปิดงาน"],
+["2569","2609-0023","4/9/2569","MEI","อาคาร KCL","ห้องประชุมชั้น 3 KCL ไฟแสงสว่างไม่ติด 5 หลอด ติดจางๆ 2 หลอด","รัฐธรรมนูญ พลอยเพ็ชร","27/10/2569","ปิดงาน"],
+["2569","2609-0024","4/9/2569","MEI","อาคาร KCL","ห้องล็อกเกอร์ KCL ขอติดตั้งพัดลมติดผนัง 2 ตัว","รัฐธรรมนูญ พลอยเพ็ชร","27/10/2569","ปิดงาน"],
+["2569","2609-0028","4/9/2569","MMV","V101","Tank Area V101 ถังตกผลึก 1 ซ่อมกระบอกไฮดรอลิกและทำสีชุดขับใบกวน","ธวัชชัย ดานขุนทด","16/10/2569","ปิดงาน"],
+["2569","2609-0029","4/9/2569","MMV","V102","Tank Area V102 ถังตกผลึก 2 ซ่อมกระบอกไฮดรอลิกและทำสีชุดขับใบกวน","ธวัชชัย ดานขุนทด","","รอดำเนินการ"],
+["2569","2609-0030","4/9/2569","MMV","V112","Tank Area V112 ถังตกผลึก 3 ซ่อมกระบอกไฮดรอลิกและทำสีชุดขับใบกวน","ธวัชชัย ดานขุนทด","","รอดำเนินการ"],
+["2569","2609-0093","21/9/2569","MMV","P125A","Tank Area P125A ปั๊มผลิตน้ำ-4A ท่อทางจ่ายผุชำรุด","อนุรักษ์ บุกขุนทด","28/9/2569","ปิดงาน"],
+["2569","2609-0094","21/9/2569","MMV","P125B","Tank Area P125B ปั๊มผลิตน้ำ-4B ท่อทางจ่ายผุชำรุด","อนุรักษ์ บุกขุนทด","28/9/2569","ปิดงาน"],
+["2569","2609-0095","21/9/2569","MMV","P112A","Tank Area P112A ปั๊มน้ำหางแร่-2A ท่อทางจ่ายผุชำรุด","","","ปิดงาน"],
+["2569","2609-0096","21/9/2569","MMV","P112B","Tank Area P112B ปั๊มน้ำหางแร่-2B ท่อทางจ่ายผุชำรุด","","","ปิดงาน"],
+["2569","2609-0110","22/9/2569","MEI","อาคาร KCL","ชั้น 1 KCL ไฟแสงสว่างไม่ติด 2 จุด","รัฐธรรมนูญ พลอยเพ็ชร","","ปิดงาน"],
+["2569","2610-0002","1/10/2569","MMV","L206","Dryer Plant L206 สายพานลำเลียง-6 พ่นทรายกำจัดสนิมและทำสี","","","ปิดงาน"],
+["2569","2610-0029","7/10/2569","MEI","อาคาร KCL","ชั้น 1 KCL ขอติดตั้งพาวเวอร์ปลั๊กใช้งานกับปั๊มลม 3 เฟส","รัฐธรรมนูญ พลอยเพ็ชร","","ปิดงาน"],
+["2569","2610-0030","7/10/2569","MEI","LPG1","สถานี LPG1 เปลี่ยนเป็นพาวเวอร์ปลั๊กใช้งานกับปั๊มลม","รัฐธรรมนูญ พลอยเพ็ชร","","ปิดงาน"],
+["2569","2610-0031","7/10/2569","IT","DCS KCL","ห้องควบคุม DCS KCL เครื่องปริ้น Brother ใช้งานไม่ได้","จิระศักดิ์ สมวงศ์","","ปิดงาน"],
+["2569","2610-0032","7/10/2569","IT","DCS KCL","ห้องควบคุม DCS KCL กล้องวงจรปิดดูไม่ได้ 4 จุด","จิระศักดิ์ สมวงศ์","","รอดำเนินการ"],
+["2569","2610-0033","7/10/2569","MEI","DCS KCL","ห้องควบคุม DCS KCL ไฟแสงสว่างไม่ติด 3 หลอด","รัฐธรรมนูญ พลอยเพ็ชร","","ปิดงาน"],
+["2569","2610-0068","14/10/2569","POP","PW1602","ชั้น 3 KCL PW1602-100 ท่อน้ำ Process Water ผุชำรุดทะลุเป็นรู","ศรศักดิ์ กินขุนทด","","รอดำเนินการ"],
+["2569","2610-0070","14/10/2569","โยธา","DCS KCL","ชั้น 3 ห้อง DCS/KCL ซ่อมผนังอาคารชำรุดแตกร้าว","พีรวุฒิ สงวนวงศ์ชัย","","รอดำเนินการ"],
+["2569","2610-0078","14/10/2569","MEI","อาคาร KCL","ชั้น 2 อาคาร KCL โคมไฟส่องสว่างไม่ติด","รัฐธรรมนูญ พลอยเพ็ชร","","ปิดงาน"],
+["2569","2610-0083","15/10/2569","MEI","L-S-101","ชั้น 4 อาคาร KCL L-S-101 รอกสลิงไฟฟ้า เพิ่ม Power plug 3 เฟส","รัฐธรรมนูญ พลอยเพ็ชร","","ปิดงาน"],
+["2569","2610-0086","15/10/2569","โยธา","Tank Area","บ่อฉุกเฉิน ต้องการทำท่อระบายน้ำล้นออกจากบ่อ","พีรวุฒิ สงวนวงศ์ชัย","","รอดำเนินการ"],
+["2569","2610-0087","15/10/2569","MMV","P133A/B","Tank Area P133A/B Water Supply ตรวจเช็คความพร้อมก่อนติดตั้ง","","","รอดำเนินการ"],
+["2569","2610-0088","15/10/2569","โยธา","P133A/B","Tank Area P133A/B Water Supply หล่อแท่นคอนกรีตติดตั้งปั๊ม","พีรวุฒิ สงวนวงศ์ชัย","","รอดำเนินการ"],
+["2569","2610-0090","15/10/2569","MSC","อาคาร KCL","ชั้น 1 KCL สร้างกระเช้าขนส่งใช้งานกับเครนเหนือศีรษะ","อนุรักษ์ บุกขุนทด","","รอดำเนินการ"],
+["2569","2610-0107","20/11/2569","โยธา","P108A/B","KCl-Fl.4 P108A/B ปั๊มเติมสารลอยแร่ หล่อแท่นปั๊มเพิ่ม 2 ตัว","พีรวุฒิ สงวนวงศ์ชัย","","รอดำเนินการ"],
+["2569","2610-0108","20/11/2569","MMV","P108A/B","KCl-Fl.4 P108A/B สร้างฐานเหล็กรองรับติดตั้งปั๊มตัวใหม่ 2 ตัว","อนุรักษ์ บุกขุนทด","16/11/2569","ปิดงาน"],
+["2569","2610-0118","21/10/2569","MEI","Compressor","ห้อง Air Compressor KCL ไฟแสงสว่างไม่ติด","รัฐธรรมนูญ พลอยเพ็ชร","","ปิดงาน"],
+["2569","2610-0123","21/10/2569","MSC","M121A/B","Tank Area M121A/B เครื่องกรองน้ำเกลือ พื้นทางเดินรอบถังผุชำรุด","อนุรักษ์ บุกขุนทด","","รอดำเนินการ"],
+["2569","2610-0127","26/10/2569","IT","DCS KCL","ชั้น 3 ห้อง DCS คอมพิวเตอร์เปิดไม่ติด ไม่พบ Hard drive","จิระศักดิ์ สมวงศ์","","รอดำเนินการ"],
+["2569","2610-0130","26/10/2569","โยธา","อาคาร 211","อาคาร 211 รอยต่อผนังอาคารกับพื้นอาคารเกิดช่องว่าง","พีรวุฒิ สงวนวงศ์ชัย","","รอดำเนินการ"],
+["2569","2610-0131","26/10/2569","โยธา","อาคาร 211","อาคาร 211 บันไดขึ้นลงอาคารแตกร้าวชำรุด","พีรวุฒิ สงวนวงศ์ชัย","","รอดำเนินการ"],
+["2569","2610-0134","26/10/2569","โยธา","อาคาร 211","อาคาร 211 ซ่อมวงกบประตูปลวกกินผุชำรุด ห้องน้ำชั้น 1","พีรวุฒิ สงวนวงศ์ชัย","","รอดำเนินการ"],
+["2569","2610-0137","27/10/2569","MSC","อาคาร KCL","อาคาร KCL ชั้น 1 วาล์วน้ำอ่างล้างตัวฉุกเฉินชำรุด","อนุรักษ์ บุกขุนทด","","รอดำเนินการ"],
+["2569","2610-0138","27/10/2569","โยธา","อาคาร KCL","อาคาร KCL หลังคาชำรุด ห้องหม้อแปลงไฟฟ้า","พีรวุฒิ สงวนวงศ์ชัย","","รอดำเนินการ"],
+["2569","2610-0139","27/10/2569","MEI","L-S-101","อาคาร KCL ชั้น 4 L-S-101 รอกสลิงไฟฟ้า ติดตั้งสัญญาณเสียง/ไฟกระพริบ","รัฐธรรมนูญ พลอยเพ็ชร","","ปิดงาน"],
+["2569","2611-0017","3/11/2569","MSC","M203A","Dryer KCL ท่อน้ำ Cooling เข้า-ออก Granulator M203A ชำรุด","อนุรักษ์ บุกขุนทด","","รอดำเนินการ"],
+["2569","2611-0022","5/11/2569","POP","PW1502","อาคาร KCL PW1502-100-001 Ball Valve ชำรุด ปิด-เปิดไม่ได้","ผรม","","รอดำเนินการ"],
+["2569","2611-0051","9/11/2569","POP","LPG2001","LPG2001-80-n1b Pressure pipe test ท่อ Vapor gas LPG Station 1-Dryer","ปิยพงษ์ วงษ์ชู","","รอดำเนินการ"],
+["2569","2611-0080","13/11/2569","MEI","V125","V125 ถังน้ำร้อน ถอดสายไฟขดลวดทำความร้อนเพื่อเปลี่ยนแผ่นพื้น","รัฐธรรมนูญ พลอยเพ็ชร","","ปิดงาน"],
+["2569","2611-0091","16/11/2569","MSC","อาคาร KCL","อาคาร KCL วาล์วน้ำประปาเข้าอาคาร KCL ชำรุด","อนุรักษ์ บุกขุนทด","","รอดำเนินการ"],
+["2569","2611-0170","26/11/2569","MSC","PLS1702","Tank Farm KCL แก้ไขระยะหน้า Flange ใส่วาล์วใหม่ DN125 PN16","อนุรักษ์ บุกขุนทด","","รอดำเนินการ"],
+["2569","2611-0173","27/11/2569","MSC","V103","V103 ถังน้ำล้น-1 ผุเป็นสนิม","อนุรักษ์ บุกขุนทด","","รอดำเนินการ"],
+["2569","2611-0174","27/11/2569","MSC","V115","V115 ถังน้ำล้น-2 ถังผุเป็นสนิม","อนุรักษ์ บุกขุนทด","","รอดำเนินการ"],
+["2569","2611-0175","27/11/2569","MMV","M108","M108 เครื่องบดแร่แบบแท่งเหล็ก Cover guard ผุชำรุด","","","รอดำเนินการ"],
+["2569","2611-0176","27/11/2569","MEI","อาคาร KCL","อาคาร KCL เปลี่ยนปลั๊กอุปกรณ์ไฟฟ้าเป็นเพาเวอร์ปลั๊กตามรายการแนบ","รัฐธรรมนูญ พลอยเพ็ชร","","ปิดงาน"],
+["2569","2611-0177","27/11/2569","MMV","L209","Dryer WH2 L209 สายพานลำเลียง-8 ชิ้นส่วนไม่ครบไม่พร้อมใช้งาน","","","รอดำเนินการ"],
+["2569","2611-0179","27/11/2569","MEI","L209/1-4","Dryer WH2 ซ่อมชุดใบปาด L209/1-4 ตรวจสภาพให้พร้อมใช้งาน","รัฐธรรมนูญ พลอยเพ็ชร","","รอดำเนินการ"],
+["2569","2611-0187","30/11/2569","MMV","M116","KCL Fl.2 M116 เครื่องกรองหางแร่-3 ใบปาดชำรุดวัสดุเสื่อมสภาพ","","","รอดำเนินการ"],
+["2569","2611-0188","30/11/2569","MMV","M117","KCL Fl.3 M117 เครื่องกรองหัวแร่-1 ใบปาดชำรุดวัสดุเสื่อมสภาพ","","","รอดำเนินการ"],
+["2569","2611-0189","30/11/2569","MMV","M118","KCL Fl.3 M118 เครื่องกรองหัวแร่-2 ใบปาดชำรุดวัสดุเสื่อมสภาพ","","","รอดำเนินการ"],
+["2569","2612-0023","4/12/2569","MSC","อาคาร KCL","อาคาร KCL Fl.1 ติดตั้งมิเตอร์น้ำประปาเข้าอาคาร KCL","อนุรักษ์ บุกขุนทด","","รอดำเนินการ"],
+["2569","2612-0073","16/12/2569","MSC","บ่อ E1,E2","ท่อระบายน้ำจากพื้นที่รอบอาคารไปบ่อผ้ายาง E1,E2 ชำรุด","อนุรักษ์ บุกขุนทด","","รอดำเนินการ"],
+["2569","2612-0074","16/12/2569","MMV","L108","KCL Fl.2 L108 สายพานลำเลียง-4 สายพานเอียงชน Limit switch ตัดการทำงาน","","","รอดำเนินการ"],
+["2569","2612-0075","16/12/2569","MMV","M116","KCL Fl.2 M116 เครื่องกรองหางแร่-3 สายพาน Filter เอียงชน Limit switch","","","รอดำเนินการ"],
+["2569","2612-0076","16/12/2569","MMV","M117","KCL Fl.3 M117 เครื่องกรองหัวแร่-1 สายพาน Filter เอียงชน Limit switch","","","รอดำเนินการ"],
+["2569","2612-0077","16/12/2569","MMV","M118","M118 เครื่องกรองหัวแร่-2 สายพาน Filter เอียงชน Limit switch","","","รอดำเนินการ"],
+["2569","2612-0087","17/12/2569","MMV","L104","KCL Fl.2 WH1 L104 สายพานลำเลียง-10 ปรับปรุงสภาพให้พร้อมใช้งาน","","","รอดำเนินการ"],
+["2569","2612-0089","17/12/2569","MEI","L104-1/2/3/4","KCL Fl.2 WH1 ชุดใบปาดสายพาน ตรวจสภาพระบบกลไก ไฟฟ้า และ Limit switch","รัฐธรรมนูญ พลอยเพ็ชร","","รอดำเนินการ"]
+];
+
+const AREAS=[
+  "Area 300: ระบบสาธารณูปโภคและน้ำ (Utilities & Water)",
+  "Area 100-A: ระบบล้าง คัดขนาด และบดแร่ (Washing & Grinding)",
+  "Area 100-B: ระบบลอยแร่และจ่ายสารเคมี (Flotation & Dosing)",
+  "Area 100-C: ระบบแยกกากเกลือ NaCl (NaCl Thickening & Filtration)",
+  "Area 100-D: ระบบบ่ม ล้าง และรีดน้ำ KCl (Curing & KCl Dewatering)",
+  "Area 200: ระบบอบแห้ง อัดเม็ด และบรรจุ (Drying & Packing)"
+];
+const CAT_COL={Vessel:"#38bdf8",Machine:"#22c55e",Pump:"#f59e0b",Conveyor:"#a78bfa",Other:"#f472b6"};
+const CAT_TH={Vessel:"ถัง/ภาชนะ (Vessel)",Machine:"เครื่องจักร (Machine)",Pump:"ปั๊ม (Pump)",Conveyor:"สายพาน (Conveyor)",Other:"อื่นๆ (Other)"};
+const CORE_DEPTS=["MMV","MSC","MEI"];
+const ALL_DEPTS=["MMV","MSC","MEI","Instrument","IT","โยธา","POP"];
+const CM_STS=["รอดำเนินการ","กำลังดำเนินการ","รออะไหล่","ปิดงาน"];
+
+function classify(tag){
+  if(["V125","V127","V128","V129","V130","V131","M120","M121A/B","M301","M302A/B","P120A/B","P122A/B","P123"].includes(tag))
+    return{area:AREAS[0],crit:["M301","M302A/B","V125"].includes(tag)?"Critical":"Major",target:"ก.พ.27"};
+  if(["V101","V103","V104","V110","V111","M101","M102","M103","M104","M105","M106","M107","M108","M109","M110","P101A/B","P102A/B","P103A/B","P104A/B","L101","L102","X101"].includes(tag))
+    return{area:AREAS[1],crit:["V101","M107","M108","P102A/B"].includes(tag)?"Critical":"Major",target:"มี.ค.27"};
+  if(["V108A","V108B","V109","M112-M115","P107A/B","P108","C101","X102-106"].includes(tag))
+    return{area:AREAS[2],crit:["M112-M115","C101"].includes(tag)?"Critical":"Standard",target:"มี.ค.27"};
+  if(["V105","V106","V107","V112","V113A/B/C/D","V114","V115","M111A/B/C","M116","M122","P105A/B","P106A/B","P109A/B","P110","P111A/B","P112A/B","P121A/B","L103","L104","L105","L106"].includes(tag))
+    return{area:AREAS[3],crit:["V112","M111A/B/C","M116","P110"].includes(tag)?"Critical":"Major",target:"เม.ย.27"};
+  if(["V102","V116","V117","V118A/B","V119","V120","V121","V122","V123","V124","V126","M117","M118","M119A/B/C","P113A/B","P115","P116A/B","P117A/B","P118A/B","P119A/B","P124A/B","P125A/B","L107","L108"].includes(tag))
+    return{area:AREAS[4],crit:["V102","V118A/B","M117","M118","M119A/B/C","P115","P118A/B"].includes(tag)?"Critical":"Major",target:"เม.ย.27"};
+  return{area:AREAS[5],crit:["M201","M203A/B","M204","F201","X201","C202","C203"].includes(tag)?"Critical":"Standard",target:"พ.ค.27"};
+}
+
+const K_STG="tk_recomm_stg_v3", K_EQ="tk_recomm_exeq_v3", K_CM="tk_recomm_cm_v3";
+let stageState=JSON.parse(localStorage.getItem(K_STG)||"{}");
+let extraEq=JSON.parse(localStorage.getItem(K_EQ)||"[]");
+let cmList=JSON.parse(localStorage.getItem(K_CM)||"null");
+if(!cmList){
+  cmList=BASE_CM.map((r,i)=>({uid:i+1,yr:r[0],wr:r[1],date:r[2],dept:r[3],tag:r[4],desc:r[5],resp:r[6],doneDate:r[7],status:r[8]}));
+  localStorage.setItem(K_CM,JSON.stringify(cmList));
+}
+
+function getAllEq(){
+  const base=BASE_EQ.map((r,i)=>{const c=classify(r[0]);return{id:i+1,tag:r[0],cat:r[1],spec:r[2],type:r[3],qty:r[4],mat:r[5],med:r[6],note:r[7],area:c.area,crit:c.crit,target:c.target};});
+  return [...base,...extraEq.map((e,i)=>({...e,id:base.length+i+1}))];
+}
+function getStg(tag){return stageState[tag]||[0,0,0,0,0];}
+function getPct(tag){return getStg(tag).reduce((a,b)=>a+b,0)*20;}
+function toggleStg(tag,i){
+  const s=[...getStg(tag)]; s[i]=s[i]?0:1; stageState[tag]=s;
+  localStorage.setItem(K_STG,JSON.stringify(stageState)); updateAll();
+}
+function loadDemoProgress(){
+  getAllEq().forEach(d=>{
+    if(d.area===AREAS[0]) stageState[d.tag]=[1,1,1,0,0];
+    else if(d.area===AREAS[1]) stageState[d.tag]=[1,1,0,0,0];
+    else if(d.area===AREAS[2]||d.area===AREAS[3]) stageState[d.tag]=[1,0,0,0,0];
+    else stageState[d.tag]=[0,0,0,0,0];
+  });
+  localStorage.setItem(K_STG,JSON.stringify(stageState)); updateAll();
+}
+function resetAll(){
+  if(!confirm("ต้องการรีเซ็ต Re-Comm เป็น 0% และคืนค่าใบแจ้งซ่อม CM ต้นฉบับ 163 รายการหรือไม่?")) return;
+  stageState={}; extraEq=[];
+  cmList=BASE_CM.map((r,i)=>({uid:i+1,yr:r[0],wr:r[1],date:r[2],dept:r[3],tag:r[4],desc:r[5],resp:r[6],doneDate:r[7],status:r[8]}));
+  localStorage.setItem(K_STG,JSON.stringify(stageState));
+  localStorage.setItem(K_EQ,JSON.stringify(extraEq));
+  localStorage.setItem(K_CM,JSON.stringify(cmList));
+  updateAll();
+}
+
+AREAS.forEach(a=>{
+  document.getElementById("eqFArea").add(new Option(a,a));
+  document.getElementById("eArea").add(new Option(a,a));
+});
+
+function toggleAddEq(){const b=document.getElementById("addEqBox");b.style.display=b.style.display==="none"?"block":"none";}
+function addEq(){
+  const tag=document.getElementById("eTag").value.trim(), spec=document.getElementById("eSpec").value.trim();
+  if(!tag||!spec) return alert("กรุณากรอก Tag และสเปกเครื่องจักร");
+  const area=document.getElementById("eArea").value;
+  extraEq.push({tag,cat:document.getElementById("eCat").value,spec,type:document.getElementById("eType").value.trim(),
+    qty:Math.max(1,parseInt(document.getElementById("eQty").value)||1),mat:document.getElementById("eMat").value.trim(),
+    med:"-",note:"เพิ่มใหม่",area,crit:document.getElementById("eCrit").value,target:"พ.ค.27"});
+  localStorage.setItem(K_EQ,JSON.stringify(extraEq));
+  document.getElementById("eTag").value=""; document.getElementById("eSpec").value=""; toggleAddEq(); updateAll();
+}
+
+function addCM(){
+  const desc=document.getElementById("cmDesc").value.trim();
+  if(!desc) return alert("กรุณากรอกรายละเอียดงาน CM");
+  const yr=document.getElementById("cmYr").value;
+  const tag=document.getElementById("cmTag").value.trim()||"-";
+  const now=new Date(), dStr=`${now.getDate()}/${now.getMonth()+1}/${now.getFullYear()+543}`;
+  const st=document.getElementById("cmSt").value;
+  const nextUid=cmList.length?Math.max(...cmList.map(c=>c.uid))+1:1;
+  const wr=`${yr.slice(2)}${String(now.getMonth()+1).padStart(2,"0")}-${String(nextUid).padStart(4,"0")}`;
+  cmList.unshift({uid:nextUid,yr,wr,date:dStr,dept:document.getElementById("cmDept").value,tag,desc,resp:document.getElementById("cmResp").value.trim(),doneDate:st==="ปิดงาน"?dStr:"",status:st});
+  localStorage.setItem(K_CM,JSON.stringify(cmList));
+  document.getElementById("cmTag").value=""; document.getElementById("cmDesc").value=""; document.getElementById("cmResp").value="";
+  updateAll();
+}
+function updCMSt(uid,val){
+  const item=cmList.find(c=>c.uid===uid);
+  if(item){
+    item.status=val;
+    if(val==="ปิดงาน"&&!item.doneDate){const n=new Date();item.doneDate=`${n.getDate()}/${n.getMonth()+1}/${n.getFullYear()+543}`;}
+    localStorage.setItem(K_CM,JSON.stringify(cmList)); updateAll();
+  }
+}
+function delCM(uid){
+  if(!confirm("ยืนยันลบใบแจ้งซ่อมนี้?")) return;
+  cmList=cmList.filter(c=>c.uid!==uid); localStorage.setItem(K_CM,JSON.stringify(cmList)); updateAll();
+}
+
+function getStats(){
+  const DATA=getAllEq();
+  let sets=0,sum=0,comp=0,prog=0,ns=0,ct=0,cd=0;
+  DATA.forEach(d=>{sets+=d.qty;const p=getPct(d.tag);sum+=p;if(p===100)comp++;else if(p>0)prog++;else ns++;if(d.crit==="Critical"){ct++;if(p===100)cd++;}});
+  const daysLeft=Math.max(0,Math.ceil((new Date("2027-06-30T00:00:00")-new Date())/86400000));
+  const cmTot=cmList.length, cmDone=cmList.filter(c=>c.status==="ปิดงาน").length;
+  const cm68=cmList.filter(c=>c.yr==="2568"), cm69=cmList.filter(c=>c.yr==="2569");
+  const mmv=cmList.filter(c=>c.dept==="MMV"), msc=cmList.filter(c=>c.dept==="MSC"), mei=cmList.filter(c=>c.dept==="MEI");
+  return{DATA,tags:DATA.length,sets,overall:sum/DATA.length,comp,prog,ns,ct,cd,daysLeft,
+    cmTot,cmDone,cmOpen:cmTot-cmDone,
+    c68t:cm68.length,c68d:cm68.filter(c=>c.status==="ปิดงาน").length,
+    c69t:cm69.length,c69d:cm69.filter(c=>c.status==="ปิดงาน").length,
+    mmvT:mmv.length,mmvD:mmv.filter(c=>c.status==="ปิดงาน").length,
+    mscT:msc.length,mscD:msc.filter(c=>c.status==="ปิดงาน").length,
+    meiT:mei.length,meiD:mei.filter(c=>c.status==="ปิดงาน").length};
+}
+
+function renderKPIs(){
+  const s=getStats();
+  document.getElementById("kTags").textContent=`${s.tags} รายการ`;
+  document.getElementById("kSets").textContent=`รวม ${s.sets} ชุด ใน 6 ระบบ`;
+  document.getElementById("kPct").textContent=s.overall.toFixed(1)+"%";
+  document.getElementById("kComp").textContent=`เสร็จ ${s.comp}/${s.tags} | วิกฤตพร้อม ${s.cd}/${s.ct}`;
+  document.getElementById("kCmTot").textContent=`${s.cmDone} / ${s.cmTot}`;
+  document.getElementById("kCmSub").textContent=`ปี 68: ${s.c68d}/${s.c68t} | ปี 69: ${s.c69d}/${s.c69t} | ค้าง ${s.cmOpen}`;
+  document.getElementById("kCm3").textContent=`${s.mmvD+s.mscD+s.meiD} / ${s.mmvT+s.mscT+s.meiT}`;
+  document.getElementById("kCm3Sub").textContent=`MMV ${s.mmvD}/${s.mmvT} | MSC ${s.mscD}/${s.mscT} | MEI ${s.meiD}/${s.meiT}`;
+  document.getElementById("kDays").textContent=`${s.daysLeft} วัน`;
+  document.getElementById("codBadge").textContent=`COD มิ.ย. 2027 (เหลือ ${s.daysLeft} วัน)`;
+  document.getElementById("donutSub").textContent=`${s.tags} รายการ / ${s.sets} ชุด`;
+}
+
+function renderCMCards(){
+  document.getElementById("cmCards").innerHTML=CORE_DEPTS.map(dept=>{
+    const items=cmList.filter(c=>c.dept===dept);
+    const op=items.filter(c=>c.status==="รอดำเนินการ").length;
+    const pr=items.filter(c=>c.status==="กำลังดำเนินการ").length;
+    const wt=items.filter(c=>c.status==="รออะไหล่").length;
+    const dn=items.filter(c=>c.status==="ปิดงาน").length;
+    const pct=items.length?(dn/items.length)*100:0;
+    const col=dept==="MMV"?"#00B0F0":dept==="MSC"?"#CC99FF":"#FF6600";
+    return `<div class="dc" onclick="document.getElementById('cmFDept').value='${dept}';renderCMTable();">
+      <div class="dc-h"><strong style="font-size:1rem;color:#fff">หน่วยงาน ${dept}</strong><span class="db d-${dept}">${items.length} งาน · ปิด ${pct.toFixed(0)}%</span></div>
+      <div class="dc-s">
+        <div class="dc-b"><strong>${op}</strong>รอดำเนินการ</div>
+        <div class="dc-b"><strong>${pr}</strong>กำลังทำ</div>
+        <div class="dc-b"><strong>${wt}</strong>รออะไหล่</div>
+        <div class="dc-b"><strong style="color:#4ade80">${dn}</strong>ปิดงาน</div>
+      </div>
+      <div class="bar-bg"><div class="bar-f" style="width:${pct}%;background:${col};"></div></div>
+    </div>`;
+  }).join("");
+
+  document.getElementById("cmOtherPills").innerHTML=["Instrument","IT","โยธา","POP"].map(dept=>{
+    const items=cmList.filter(c=>c.dept===dept);
+    const dn=items.filter(c=>c.status==="ปิดงาน").length;
+    return `<div class="oth-pill" onclick="document.getElementById('cmFDept').value='${dept}';renderCMTable();">
+      <span class="db d-${dept}">${dept}</span> รวม <strong>${items.length}</strong> | ปิด <strong style="color:#4ade80">${dn}</strong> | ค้าง <strong style="color:#fcd34d">${items.length-dn}</strong>
+    </div>`;
+  }).join("") + `<div class="oth-pill" onclick="document.getElementById('cmFDept').value='ALL';document.getElementById('cmFYr').value='ALL';document.getElementById('cmFSt').value='ALL';renderCMTable();">🔄 แสดงทั้งหมด (${cmList.length})</div>`;
+}
+
+function renderCMTable(){
+  const q=document.getElementById("cmQ").value.toLowerCase();
+  const fy=document.getElementById("cmFYr").value, fd=document.getElementById("cmFDept").value, fs=document.getElementById("cmFSt").value;
+  const list=cmList.filter(c=>{
+    if(fy!=="ALL"&&c.yr!==fy) return false;
+    if(fd!=="ALL"&&c.dept!==fd) return false;
+    if(fs!=="ALL"&&c.status!==fs) return false;
+    if(q&&!(c.wr+c.tag+c.desc+c.resp+c.dept).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  document.getElementById("cmCnt").textContent=`แสดง ${list.length} / ${cmList.length} ใบแจ้งซ่อม`;
+  document.getElementById("cmBody").innerHTML=list.map(c=>`<tr>
+    <td>${c.yr}</td><td><strong>${c.wr}</strong></td><td style="white-space:nowrap">${c.date}</td>
+    <td><span class="db d-${c.dept}">${c.dept}</span></td>
+    <td><strong style="color:#fff">${c.tag||"-"}</strong></td>
+    <td style="min-width:250px">${c.desc}</td>
+    <td style="white-space:nowrap">${c.resp||"-"}</td>
+    <td style="white-space:nowrap">${c.doneDate||"-"}</td>
+    <td><select class="ssel" onchange="updCMSt(${c.uid},this.value)">${CM_STS.map(s=>`<option value="${s}" ${c.status===s?"selected":""}>${s}</option>`).join("")}</select></td>
+    <td><button class="btn-del" onclick="delCM(${c.uid})">ลบ</button></td>
+  </tr>`).join("");
+}
+
+function renderAreaBars(){
+  const DATA=getAllEq(), el=document.getElementById("areaBars"); el.innerHTML="";
+  AREAS.forEach(a=>{
+    const items=DATA.filter(d=>d.area===a), sets=items.reduce((s,d)=>s+d.qty,0);
+    const avg=items.reduce((s,d)=>s+getPct(d.tag),0)/items.length;
+    const col=avg>=80?"#22c55e":avg>=40?"#38bdf8":"#f59e0b";
+    const div=document.createElement("div"); div.className="area-i";
+    div.onclick=()=>{document.getElementById("eqFArea").value=a;renderEqTable();};
+    div.innerHTML=`<div class="area-t"><span style="font-weight:600;color:#f1f5f9">${a}</span>
+      <span style="color:var(--mu);font-size:.76rem">${items.length} รายการ (${sets} ชุด) | เป้า ${items[0].target} | <strong style="color:#fff">${avg.toFixed(1)}%</strong></span></div>
+      <div class="bar-bg"><div class="bar-f" style="width:${avg}%;background:${col};"></div></div>`;
+    el.appendChild(div);
+  });
+}
+
+function renderDonut(){
+  const DATA=getAllEq(), cats=["Vessel","Machine","Pump","Conveyor","Other"];
+  const svg=document.getElementById("donutSvg"), leg=document.getElementById("donutLeg");
+  const r=68,cx=95,cy=95,circ=2*Math.PI*r; let off=0;
+  svg.innerHTML=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#1e293b" stroke-width="24"></circle>`; leg.innerHTML="";
+  cats.forEach(c=>{
+    const items=DATA.filter(d=>d.cat===c), sets=items.reduce((s,d)=>s+d.qty,0);
+    const avg=items.length?items.reduce((s,d)=>s+getPct(d.tag),0)/items.length:0;
+    const dash=(items.length/DATA.length)*circ;
+    const seg=document.createElementNS("http://www.w3.org/2000/svg","circle");
+    seg.setAttribute("cx",cx);seg.setAttribute("cy",cy);seg.setAttribute("r",r);seg.setAttribute("fill","none");
+    seg.setAttribute("stroke",CAT_COL[c]);seg.setAttribute("stroke-width","24");seg.setAttribute("stroke-dasharray",`${dash} ${circ}`);
+    seg.setAttribute("stroke-dashoffset",-off);seg.setAttribute("transform",`rotate(-90 ${cx} ${cy})`);
+    svg.appendChild(seg); off+=dash;
+    leg.innerHTML+=`<div class="leg-r"><div><span class="dot" style="background:${CAT_COL[c]}"></span>${CAT_TH[c]}</div><span><strong>${items.length}</strong> (${sets} ชุด) · ${avg.toFixed(0)}%</span></div>`;
+  });
+  svg.innerHTML+=`<text x="${cx}" y="${cy-4}" text-anchor="middle" fill="#fff" font-size="22" font-weight="800">${DATA.length}</text><text x="${cx}" y="${cy+15}" text-anchor="middle" fill="#94a3b8" font-size="11">รายการ</text>`;
+}
+
+function renderSCurve(){
+  const svg=document.getElementById("scSvg"), m=["เริ่ม","ม.ค.27","ก.พ.27","มี.ค.27","เม.ย.27","พ.ค.27","มิ.ย.27"], plan=[0,12,30,54,78,94,100];
+  const ov=getStats().overall, x0=45, xW=490, y0=180, yH=150; let h="";
+  for(let p=0;p<=100;p+=25){const y=y0-(p/100)*yH;h+=`<line x1="${x0}" y1="${y}" x2="${x0+xW}" y2="${y}" stroke="#1e293b"/><text x="${x0-8}" y="${y+4}" text-anchor="end" fill="#64748b" font-size="10">${p}%</text>`;}
+  m.forEach((t,i)=>h+=`<text x="${x0+(i/6)*xW}" y="${y0+18}" text-anchor="middle" fill="#94a3b8" font-size="10">${t}</text>`);
+  h+=`<polyline fill="none" stroke="#38bdf8" stroke-width="3" points="${plan.map((p,i)=>`${x0+(i/6)*xW},${y0-(p/100)*yH}`).join(" ")}"/>`;
+  plan.forEach((p,i)=>{const x=x0+(i/6)*xW,y=y0-(p/100)*yH;h+=`<circle cx="${x}" cy="${y}" r="4" fill="#38bdf8"/><text x="${x}" y="${y-8}" text-anchor="middle" fill="#7dd3fc" font-size="10" font-weight="700">${p}%</text>`;});
+  const ay=y0-(ov/100)*yH;
+  h+=`<line x1="${x0}" y1="${ay}" x2="${x0+xW}" y2="${ay}" stroke="#22c55e" stroke-dasharray="5 4" stroke-width="1.5"/><text x="${x0+10}" y="${ay-6}" fill="#4ade80" font-size="11" font-weight="700">ผลงานจริง Re-Comm: ${ov.toFixed(1)}%</text>`;
+  svg.innerHTML=h;
+}
+
+const WATCH=[{tag:"M203A/B",l:"Granulator (850 kW x 2)"},{tag:"M112-M115",l:"Flotator (306.6 kW · 8 ถัง)"},{tag:"P115",l:"Vacuum Pump (280 kW)"},{tag:"M108",l:"Rod Mill (132 kW · 13 ตัน)"},{tag:"M201",l:"Rotary Dryer (700°C)"},{tag:"V118A/B",l:"Curing Tank (300 m³ x 2)"},{tag:"V102",l:"KCl Thickener (Ø15m · 176 m²)"},{tag:"M302A/B",l:"Air Compressor (75 kW x 2)"}];
+function renderWatch(){
+  document.getElementById("watchEl").innerHTML=WATCH.map(w=>{
+    const p=getPct(w.tag), cmOpen=cmList.filter(c=>c.tag.includes(w.tag.replace("/B",""))&&c.status!=="ปิดงาน").length;
+    return `<div class="wc"><div style="font-weight:700;color:var(--pri);font-size:.84rem">${w.tag}</div><div style="font-size:.75rem;color:#cbd5e1;margin:2px 0 4px">${w.l}</div>
+      <div style="font-size:.74rem;font-weight:700;color:${p===100?"#4ade80":p>0?"#38bdf8":"#94a3b8"}">Re-Comm: ${p}% ${cmOpen?`· <span style="color:#fca5a5">CM ค้าง ${cmOpen}</span>`:""}</div></div>`;
+  }).join("");
+}
+
+function renderEqTable(){
+  const DATA=getAllEq(), q=document.getElementById("eqQ").value.toLowerCase();
+  const fa=document.getElementById("eqFArea").value, fc=document.getElementById("eqFCat").value, fr=document.getElementById("eqFCrit").value, fs=document.getElementById("eqFSt").value;
+  const list=DATA.filter(d=>{
+    const p=getPct(d.tag), st=p===100?"Completed":p>0?"In Progress":"Not Started";
+    if(fa!=="ALL"&&d.area!==fa)return false; if(fc!=="ALL"&&d.cat!==fc)return false;
+    if(fr!=="ALL"&&d.crit!==fr)return false; if(fs!=="ALL"&&st!==fs)return false;
+    if(q&&!(d.tag+d.spec+d.med+d.type+d.area).toLowerCase().includes(q))return false;
+    return true;
+  });
+  document.getElementById("eqCnt").textContent=`แสดง ${list.length} / ${DATA.length} รายการ`;
+  document.getElementById("eqBody").innerHTML=list.map(d=>{
+    const st=getStg(d.tag), p=getPct(d.tag);
+    return `<tr><td>${d.id}</td><td><strong style="color:#fff">${d.tag}</strong></td><td style="font-size:.73rem">${d.area.split(":")[0]}</td><td>${d.cat}</td>
+      <td style="min-width:200px">${d.spec}${d.note?`<br><span style="color:var(--mu);font-size:.7rem">${d.note}</span>`:""}</td>
+      <td>${d.type||"-"}</td><td style="text-align:center">${d.qty}</td><td>${d.mat||"-"}</td><td>${d.med||"-"}</td>
+      <td><span class="pill c-${d.crit}">${d.crit}</span></td><td style="white-space:nowrap">${d.target}</td>
+      ${[0,1,2,3,4].map(i=>`<td><button class="sb ${st[i]?"done":""}" onclick="toggleStg('${d.tag}',${i})">S${i+1}</button></td>`).join("")}
+      <td class="pct-cell" style="color:${p===100?"#4ade80":p>0?"#38bdf8":"#94a3b8"}">${p}%</td></tr>`;
+  }).join("");
+}
+
+// =========================================================
+// EXPORT EXCEL (.xlsx) 4 ชีต
+// =========================================================
+function exportExcel(){
+  const s=getStats(), dt=new Date().toLocaleDateString("th-TH",{year:"numeric",month:"long",day:"numeric"});
+  if(typeof XLSX==="undefined"){
+    alert("ออฟไลน์: ส่งออกเป็น CSV (UTF-8) เปิดใน Excel ได้ทันที");
+    const hdr=["ปี","เลขที่คำขอ","วันที่แจ้ง","หน่วยงาน","Tag","รายละเอียด","ผู้รับผิดชอบ","วันที่เสร็จ","สถานะ"];
+    const rows=cmList.map(c=>[c.yr,c.wr,c.date,c.dept,c.tag,`"${c.desc.replace(/"/g,'""')}"`,c.resp,c.doneDate,c.status].join(","));
+    const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob(["\uFEFF"+hdr.join(",")+"\n"+rows.join("\n")],{type:"text/csv;charset=utf-8;"}));
+    a.download="ทะเบียนใบแจ้งซ่อม_CM_ThaiKali.csv"; a.click(); return;
+  }
+  const wb=XLSX.utils.book_new();
+  const dRows=[
+    ["รายงานสรุป Re-Commissioning & ทะเบียนใบแจ้งซ่อม (CM) — บริษัท ไทยคาลิ จำกัด (THAI KALI CO.,LTD.)"],
+    [`โครงการ Potash Plant Phase 1 | วันที่ออกรายงาน: ${dt} | เป้าหมาย COD: 30 มิถุนายน 2027 (เหลือ ${s.daysLeft} วัน)`],[],
+    ["1. สรุปตัวชี้วัดหลัก (Executive KPIs)","ค่าปัจจุบัน","หมายเหตุ"],
+    ["เครื่องจักร Re-Commissioning (Tags / Sets)",`${s.tags} รายการ / ${s.sets} ชุด`,"6 ระบบการผลิต"],
+    ["ความคืบหน้า Re-Commissioning รวม (%)",Number(s.overall.toFixed(1)),`เสร็จ 100%: ${s.comp} รายการ`],
+    ["ใบแจ้งซ่อม CM ปี 2568 (ทั้งหมด / ปิดงาน / คงค้าง)",`${s.c68t} / ${s.c68d} / ${s.c68t-s.c68d}`,"รายการ"],
+    ["ใบแจ้งซ่อม CM ปี 2569 (ทั้งหมด / ปิดงาน / คงค้าง)",`${s.c69t} / ${s.c69d} / ${s.c69t-s.c69d}`,"รายการ"],
+    ["ใบแจ้งซ่อม CM รวมทั้งหมด (ปิดงาน / คงค้าง)",`${s.cmTot} (${s.cmDone} ปิด / ${s.cmOpen} ค้าง)`,Number(((s.cmDone/s.cmTot)*100).toFixed(1))+"%"],[],
+    ["2. สรุปใบแจ้งซ่อม CM แยกตามหน่วยงาน (ปี 2568 - 2569)","ปี 2568 (เปิด)","ปี 2568 (ปิด)","ปี 2569 (เปิด)","ปี 2569 (ปิด)","รวมทั้งหมด","ปิดงานแล้ว","คงค้าง","% ปิดงาน"]
+  ];
+  ALL_DEPTS.forEach(d=>{
+    const a68=cmList.filter(c=>c.dept===d&&c.yr==="2568"), a69=cmList.filter(c=>c.dept===d&&c.yr==="2569"), all=cmList.filter(c=>c.dept===d);
+    const dn=all.filter(c=>c.status==="ปิดงาน").length;
+    dRows.push([d,a68.length,a68.filter(c=>c.status==="ปิดงาน").length,a69.length,a69.filter(c=>c.status==="ปิดงาน").length,all.length,dn,all.length-dn,all.length?Number(((dn/all.length)*100).toFixed(1)):0]);
+  });
+  dRows.push([],["3. ความคืบหน้า Re-Commissioning แยกตามระบบ","Tags","Sets","เป้าหมาย","คืบหน้า (%)"]);
+  AREAS.forEach(a=>{
+    const it=s.DATA.filter(d=>d.area===a);
+    dRows.push([a,it.length,it.reduce((x,y)=>x+y.qty,0),it[0].target,Number((it.reduce((x,y)=>x+getPct(y.tag),0)/it.length).toFixed(1))]);
+  });
+  const ws1=XLSX.utils.aoa_to_sheet(dRows); ws1["!cols"]=[{wch:46},{wch:13},{wch:13},{wch:13},{wch:13},{wch:13},{wch:12},{wch:12},{wch:12}];
+  XLSX.utils.book_append_sheet(wb,ws1,"สรุปผู้บริหาร_Dashboard");
+
+  const cmRows=[["ปี พ.ศ.","เลขที่คำขอ","วันที่แจ้ง","หน่วยงาน","รหัสเครื่องจักร","รายละเอียดงาน","ผู้รับผิดชอบ","วันที่เสร็จงาน","สถานะ"]];
+  cmList.forEach(c=>cmRows.push([c.yr,c.wr,c.date,c.dept,c.tag,c.desc,c.resp,c.doneDate,c.status]));
+  const ws2=XLSX.utils.aoa_to_sheet(cmRows); ws2["!cols"]=[{wch:8},{wch:13},{wch:13},{wch:12},{wch:15},{wch:56},{wch:22},{wch:14},{wch:16}];
+  XLSX.utils.book_append_sheet(wb,ws2,"ทะเบียนใบแจ้งซ่อม_CM_163");
+
+  const plRows=[["แผนแม่บท Re-Commissioning ม.ค. - มิ.ย. 2027 (COD June 2027)"],["ขั้นตอน","เกณฑ์ตรวจรับ","ม.ค.27","ก.พ.27","มี.ค.27","เม.ย.27","พ.ค.27","มิ.ย.27"],
+    ["S1: ตรวจเครื่องกล & NDT","เพลา แบริ่ง ซีล Alignment & NDT ถัง","แผน","แผน","","","",""],
+    ["S2: ไฟฟ้า / VFD / Loop","Megger มอเตอร์ VFD & PLC Interlock","","แผน","แผน","","",""],
+    ["Area 300 Utilities","น้ำ ลม หล่อเย็น พร้อมจ่าย","","พร้อม","","","",""],
+    ["S3: Cold / Solo Run","เดินเครื่องเปล่า 2-4 ชม. วัด Vibration","","","แผน","แผน","",""],
+    ["S4: Water & Hot Test","Vacuum Test & จุดเตา Dryer","","","","ทดสอบ","ทดสอบ",""],
+    ["S5: Load & 72h Test","ป้อนแร่จริง 72 ชม. -> COD","","","","","เดินแร่","COD"]];
+  const ws3=XLSX.utils.aoa_to_sheet(plRows); ws3["!cols"]=[{wch:28},{wch:44},{wch:10},{wch:10},{wch:10},{wch:10},{wch:10},{wch:10}];
+  XLSX.utils.book_append_sheet(wb,ws3,"แผนงาน_COD_2027");
+
+  const trRows=[["ลำดับ","Tag","ระบบ","หมวด","ชื่อและสเปก","รุ่น","จำนวน","วัสดุ","สารตัวกลาง","ระดับ","กำหนด","S1%","S2%","S3%","S4%","S5%","รวม%"]];
+  s.DATA.forEach(d=>{const g=getStg(d.tag);trRows.push([d.id,d.tag,d.area,d.cat,d.spec,d.type,d.qty,d.mat,d.med,d.crit,d.target,g[0]*100,g[1]*100,g[2]*100,g[3]*100,g[4]*100,getPct(d.tag)]);});
+  const ws4=XLSX.utils.aoa_to_sheet(trRows); ws4["!cols"]=[{wch:6},{wch:13},{wch:36},{wch:10},{wch:40},{wch:13},{wch:8},{wch:10},{wch:16},{wch:10},{wch:10},{wch:6},{wch:6},{wch:6},{wch:6},{wch:6},{wch:8}];
+  XLSX.utils.book_append_sheet(wb,ws4,"รายการเครื่องจักร_ReComm");
+
+  XLSX.writeFile(wb,"THAIKALI_ReComm_CM_Dashboard.xlsx");
+}
+
+// =========================================================
+// EXPORT POWERPOINT ขนาด A4 (11.69" x 8.27") + หน้าปก (6 สไลด์)
+// =========================================================
+function exportPowerPoint(){
+  if(typeof PptxGenJS==="undefined"){alert("ออฟไลน์: เปิดหน้าต่างพิมพ์เป็น PDF แทนครับ");window.print();return;}
+  const s=getStats(), dt=new Date().toLocaleDateString("th-TH",{year:"numeric",month:"long",day:"numeric"});
+  const pptx=new PptxGenJS();
+  pptx.defineLayout({name:"A4_LANDSCAPE",width:11.69,height:8.27});
+  pptx.layout="A4_LANDSCAPE";
+  const F="Tahoma", NAVY="0F294A", DARK="1E293B", LIGHT="F1F5F9", BLUE="0284C7", GREEN="16A34A", ORG="EA580C", PUR="7C3AED";
+
+  function addHdr(sl,t,sub,pg){
+    sl.addShape(pptx.ShapeType.rect,{x:0,y:0,w:11.69,h:0.9,fill:{color:NAVY}});
+    sl.addText(t,{x:0.4,y:0.1,w:9.2,h:0.4,fontSize:16,bold:true,color:"FFFFFF",fontFace:F});
+    sl.addText(sub,{x:0.4,y:0.5,w:9.0,h:0.28,fontSize:9.5,color:"CBD5E1",fontFace:F});
+    sl.addText(`วันที่ ${dt} | หน้า ${pg}`,{x:8.8,y:0.5,w:2.5,h:0.28,fontSize:8.5,color:"94A3B8",align:"right",fontFace:F});
+  }
+
+  // SLIDE 1: หน้าปก A4
+  const c=pptx.addSlide(); c.background={color:NAVY};
+  c.addShape(pptx.ShapeType.rect,{x:0,y:0,w:0.42,h:8.27,fill:{color:BLUE}});
+  c.addShape(pptx.ShapeType.rect,{x:0.42,y:5.55,w:11.27,h:2.72,fill:{color:"0B1D36"}});
+  c.addText("THAI KALI CO.,LTD. — EXECUTIVE PROGRESS REPORT",{x:0.9,y:0.95,w:10,h:0.4,fontSize:13,bold:true,color:"38BDF8",fontFace:F});
+  c.addText("รายงานสรุปงาน Re-Commissioning\nและทะเบียนใบแจ้งซ่อม CM (ปี 2568–2569)",{x:0.9,y:1.45,w:10.2,h:1.6,fontSize:27,bold:true,color:"FFFFFF",fontFace:F,lineSpacingMultiple:1.25});
+  c.addText("โรงงานผลิตโพแทช Phase 1 (KCl Processing & Dry Packing Plant) | แบบ NEC12020-601AE04",{x:0.9,y:3.3,w:10.2,h:0.42,fontSize:15,color:"E2E8F0",fontFace:F});
+  c.addText("หน่วยงานรับผิดชอบ: MMV · MSC · MEI · Instrument · IT · โยธา · POP",{x:0.9,y:3.82,w:10.2,h:0.35,fontSize:11.5,color:"94A3B8",fontFace:F});
+  c.addShape(pptx.ShapeType.roundRect,{x:0.9,y:4.5,w:4.3,h:0.65,fill:{color:"14532D"},line:{color:"22C55E",pt:1.5}});
+  c.addText(`เป้าหมาย COD: มิถุนายน 2027 (เหลือ ${s.daysLeft} วัน)`,{x:0.9,y:4.5,w:4.3,h:0.65,fontSize:12,bold:true,color:"4ADE80",align:"center",valign:"middle",fontFace:F});
+  c.addShape(pptx.ShapeType.roundRect,{x:5.45,y:4.5,w:5.3,h:0.65,fill:{color:"1E3A8A"},line:{color:"38BDF8",pt:1.5}});
+  c.addText(`Re-Comm: ${s.tags} รายการ (${s.sets} ชุด) | ใบแจ้งซ่อม CM: ${s.cmTot} งาน`,{x:5.45,y:4.5,w:5.3,h:0.65,fontSize:11.5,bold:true,color:"BAE6FD",align:"center",valign:"middle",fontFace:F});
+  c.addText(`สรุปสถานะปัจจุบัน — Re-Comm: ${s.overall.toFixed(1)}%  |  CM ปิดงานแล้ว: ${s.cmDone}/${s.cmTot} (${((s.cmDone/s.cmTot)*100).toFixed(1)}%)  |  วันที่ ${dt}`,{x:0.9,y:6.35,w:10.2,h:0.5,fontSize:12.5,bold:true,color:"FFFFFF",fontFace:F});
+  c.addText("ขนาดเอกสารมาตรฐาน A4 แนวนอน (297 x 210 mm)",{x:0.9,y:7.0,w:10,h:0.35,fontSize:10,color:"94A3B8",fontFace:F});
+
+  // SLIDE 2: Executive KPIs
+  const s2=pptx.addSlide(); s2.background={color:"FFFFFF"};
+  addHdr(s2,"ภาพรวมผู้บริหาร: Re-Commissioning & ทะเบียนใบแจ้งซ่อม CM","ข้อมูลเปรียบเทียบปี 2568–2569 และความพร้อมเครื่องจักร Phase 1",2);
+  const ks=[
+    {t:"เครื่องจักร Re-Comm",v:`${s.tags} รายการ`,sub:`${s.sets} ชุด (6 ระบบ)`,c:BLUE},
+    {t:"คืบหน้า Re-Comm รวม",v:`${s.overall.toFixed(1)}%`,sub:`เสร็จ 100%: ${s.comp}/${s.tags}`,c:GREEN},
+    {t:"งาน CM รวม (ปี 68–69)",v:`${s.cmDone} / ${s.cmTot}`,sub:`ปี 68: ${s.c68d}/${s.c68t} | ปี 69: ${s.c69d}/${s.c69t}`,c:PUR},
+    {t:"นับถอยหลัง COD มิ.ย.27",v:`${s.daysLeft} วัน`,sub:`CM คงค้างรวม ${s.cmOpen} งาน`,c:ORG}
+  ];
+  ks.forEach((k,i)=>{
+    const x=0.4+i*2.76;
+    s2.addShape(pptx.ShapeType.roundRect,{x,y:1.15,w:2.58,h:1.5,fill:{color:LIGHT},line:{color:"CBD5E1",pt:1}});
+    s2.addShape(pptx.ShapeType.rect,{x,y:1.15,w:2.58,h:0.1,fill:{color:k.c}});
+    s2.addText(k.t,{x:x+0.1,y:1.33,w:2.38,h:0.28,fontSize:9.5,bold:true,color:"475569",fontFace:F});
+    s2.addText(k.v,{x:x+0.1,y:1.66,w:2.38,h:0.48,fontSize:20,bold:true,color:NAVY,fontFace:F});
+    s2.addText(k.sub,{x:x+0.1,y:2.22,w:2.38,h:0.28,fontSize:8.5,color:"64748B",fontFace:F});
+  });
+
+  const catR=[[{text:"หมวดเครื่องจักร",options:{fill:{color:NAVY},color:"FFFFFF",bold:true}},{text:"Tags",options:{fill:{color:NAVY},color:"FFFFFF",bold:true,align:"center"}},{text:"Sets",options:{fill:{color:NAVY},color:"FFFFFF",bold:true,align:"center"}},{text:"คืบหน้า",options:{fill:{color:NAVY},color:"FFFFFF",bold:true,align:"center"}}]];
+  ["Vessel","Machine","Pump","Conveyor","Other"].forEach(cat=>{
+    const it=s.DATA.filter(d=>d.cat===cat), avg=it.reduce((x,y)=>x+getPct(y.tag),0)/it.length;
+    catR.push([CAT_TH[cat],{text:String(it.length),options:{align:"center"}},{text:String(it.reduce((x,y)=>x+y.qty,0)),options:{align:"center"}},{text:`${avg.toFixed(1)}%`,options:{align:"center",bold:true}}]);
+  });
+  s2.addText("ขอบเขตงาน Re-Commissioning ตามหมวดเครื่องจักร",{x:0.4,y:2.95,w:5.6,h:0.35,fontSize:11.5,bold:true,color:NAVY,fontFace:F});
+  s2.addTable(catR,{x:0.4,y:3.35,w:5.6,fontSize:9.5,fontFace:F,border:{pt:1,color:"CBD5E1"},rowH:0.52,colW:[2.8,0.8,0.8,1.2]});
+
+  s2.addShape(pptx.ShapeType.roundRect,{x:6.24,y:3.35,w:5.05,h:3.5,fill:{color:"F8FAFC"},line:{color:"CBD5E1",pt:1}});
+  s2.addText("สรุปประเด็นสำคัญงาน CM และ Re-Comm",{x:6.44,y:3.52,w:4.65,h:0.35,fontSize:11.5,bold:true,color:NAVY,fontFace:F});
+  s2.addText([
+    {text:`• หน่วยงาน MMV: `,options:{bold:true,color:NAVY}},{text:`รับผิดชอบสูงสุด ${s.mmvT} งาน (ปิดแล้ว ${s.mmvD} / ค้าง ${s.mmvT-s.mmvD})\n`,options:{color:DARK}},
+    {text:`• หน่วยงาน MEI: `,options:{bold:true,color:NAVY}},{text:`${s.meiT} งาน (ปิดแล้ว ${s.meiD} / ค้าง ${s.meiT-s.meiD})\n`,options:{color:DARK}},
+    {text:`• หน่วยงาน MSC: `,options:{bold:true,color:NAVY}},{text:`${s.mscT} งานในโรงงาน KCL/Tank Farm (ค้าง ${s.mscT-s.mscD})\n`,options:{color:DARK}},
+    {text:`• หน่วยสนับสนุนอื่น: `,options:{bold:true,color:NAVY}},{text:`โยธา (11), POP (6), Instrument (5), IT (3)\n`,options:{color:DARK}},
+    {text:`• เป้าหมายเร่งด่วน: `,options:{bold:true,color:ORG}},{text:`เร่งปิดงานค้างในระบบ Utility & Tank Area ก่อนเริ่ม Wet Run`,options:{color:DARK}}
+  ],{x:6.44,y:3.95,w:4.65,h:2.7,fontSize:9.5,fontFace:F,valign:"top",lineSpacingMultiple:1.3});
+
+  // SLIDE 3: Re-Comm Area Breakdown
+  const s3=pptx.addSlide(); s3.background={color:"FFFFFF"};
+  addHdr(s3,"ความคืบหน้า Re-Commissioning แยกตามระบบการผลิต (6 Areas)","ลำดับความพร้อมตั้งแต่ Area 300 (Utilities) ถึง Area 200 (Drying & Packing)",3);
+  const aL=[], aV=[], aR=[[{text:"ระบบการผลิต",options:{fill:{color:NAVY},color:"FFFFFF",bold:true}},{text:"Tags",options:{fill:{color:NAVY},color:"FFFFFF",bold:true,align:"center"}},{text:"Sets",options:{fill:{color:NAVY},color:"FFFFFF",bold:true,align:"center"}},{text:"เป้า",options:{fill:{color:NAVY},color:"FFFFFF",bold:true,align:"center"}},{text:"คืบหน้า",options:{fill:{color:NAVY},color:"FFFFFF",bold:true,align:"center"}}]];
+  AREAS.forEach(a=>{
+    const it=s.DATA.filter(d=>d.area===a), avg=it.reduce((x,y)=>x+getPct(y.tag),0)/it.length;
+    aL.push(a.split(":")[0]); aV.push(Number(avg.toFixed(1)));
+    aR.push([a,{text:String(it.length),options:{align:"center"}},{text:String(it.reduce((x,y)=>x+y.qty,0)),options:{align:"center"}},{text:it[0].target,options:{align:"center"}},{text:`${avg.toFixed(1)}%`,options:{align:"center",bold:true}}]);
+  });
+  s3.addTable(aR,{x:0.4,y:1.2,w:6.1,fontSize:8.8,fontFace:F,border:{pt:1,color:"CBD5E1"},rowH:0.7,colW:[3.25,0.6,0.6,0.75,0.9]});
+  s3.addChart(pptx.ChartType.bar,[{name:"คืบหน้า (%)",labels:aL,values:aV}],{x:6.7,y:1.2,w:4.59,h:5.4,barDir:"bar",valAxisMaxVal:100,showValue:true,chartColors:[BLUE],showLegend:false,title:"% ความคืบหน้าแต่ละระบบ",showTitle:true,titleFontFace:F,titleFontSize:11});
+
+  // SLIDE 4: CM Breakdown All 7 Depts (MMV, MSC, MEI + Others)
+  const s4=pptx.addSlide(); s4.background={color:"FFFFFF"};
+  addHdr(s4,"สรุปใบแจ้งซ่อม CM (ปี 2568–2569) แยกตามหน่วยงาน: MMV · MSC · MEI และหน่วยงานร่วม",`รวมทั้งหมด ${s.cmTot} งาน | ปิดงานแล้ว ${s.cmDone} งาน | คงค้าง ${s.cmOpen} งาน`,4);
+  const dR=[[{text:"หน่วยงาน",options:{fill:{color:NAVY},color:"FFFFFF",bold:true}},{text:"ปี 68",options:{fill:{color:NAVY},color:"FFFFFF",bold:true,align:"center"}},{text:"ปี 69",options:{fill:{color:NAVY},color:"FFFFFF",bold:true,align:"center"}},{text:"รวม",options:{fill:{color:NAVY},color:"FFFFFF",bold:true,align:"center"}},{text:"ปิดงาน",options:{fill:{color:NAVY},color:"FFFFFF",bold:true,align:"center"}},{text:"คงค้าง",options:{fill:{color:NAVY},color:"FFFFFF",bold:true,align:"center"}},{text:"% ปิด",options:{fill:{color:NAVY},color:"FFFFFF",bold:true,align:"center"}}]];
+  const chOpen=[], chDone=[];
+  ALL_DEPTS.forEach(d=>{
+    const it=cmList.filter(c=>c.dept===d), dn=it.filter(c=>c.status==="ปิดงาน").length, op=it.length-dn;
+    const n68=it.filter(c=>c.yr==="2568").length, n69=it.filter(c=>c.yr==="2569").length;
+    chOpen.push(op); chDone.push(dn);
+    dR.push([{text:d,options:{bold:true,color:NAVY}},{text:String(n68),options:{align:"center"}},{text:String(n69),options:{align:"center"}},{text:String(it.length),options:{align:"center",bold:true}},{text:String(dn),options:{align:"center",color:GREEN,bold:true}},{text:String(op),options:{align:"center",color:op?ORG:DARK,bold:true}},{text:`${it.length?((dn/it.length)*100).toFixed(0):0}%`,options:{align:"center"}}]);
+  });
+  s4.addTable(dR,{x:0.4,y:1.15,w:5.8,fontSize:9,fontFace:F,border:{pt:1,color:"CBD5E1"},rowH:0.38,colW:[1.3,0.7,0.7,0.75,0.75,0.75,0.85]});
+  s4.addChart(pptx.ChartType.bar,[{name:"ปิดงานแล้ว",labels:ALL_DEPTS,values:chDone},{name:"คงค้าง",labels:ALL_DEPTS,values:chOpen}],{
+    x:6.35,y:1.15,w:4.94,h:3.1,barDir:"col",barGrouping:"stacked",showValue:true,chartColors:[GREEN,ORG],title:"เปรียบเทียบงานปิดแล้ว vs คงค้าง แยกหน่วยงาน",showTitle:true,titleFontFace:F,titleFontSize:10.5
+  });
+
+  // Top 6 Outstanding CM table
+  const openCM=cmList.filter(c=>c.status!=="ปิดงาน").slice(0,6);
+  const oR=[[{text:"เลขที่",options:{fill:{color:NAVY},color:"FFFFFF",bold:true}},{text:"หน่วย",options:{fill:{color:NAVY},color:"FFFFFF",bold:true,align:"center"}},{text:"Tag",options:{fill:{color:NAVY},color:"FFFFFF",bold:true}},{text:"ตัวอย่างรายการงาน CM คงค้างเร่งด่วน",options:{fill:{color:NAVY},color:"FFFFFF",bold:true}},{text:"ผู้รับผิดชอบ",options:{fill:{color:NAVY},color:"FFFFFF",bold:true}},{text:"สถานะ",options:{fill:{color:NAVY},color:"FFFFFF",bold:true,align:"center"}}]];
+  openCM.forEach(c=>oR.push([c.wr,{text:c.dept,options:{align:"center",bold:true}},c.tag,c.desc,c.resp||"-",{text:c.status,options:{align:"center",color:ORG,bold:true}}]));
+  s4.addText("ตัวอย่างงาน CM ที่ยังเปิดคงค้าง (Top 6)",{x:0.4,y:4.35,w:6,h:0.3,fontSize:10.5,bold:true,color:NAVY,fontFace:F});
+  s4.addTable(oR,{x:0.4,y:4.68,w:10.89,fontSize:8.5,fontFace:F,border:{pt:1,color:"CBD5E1"},rowH:0.43,colW:[1.05,0.8,1.1,5.24,1.5,1.2]});
+
+  // SLIDE 5: Master Schedule & S-Curve
+  const s5=pptx.addSlide(); s5.background={color:"FFFFFF"};
+  addHdr(s5,"แผนแม่บท 6 เดือน และเส้นโค้ง S-Curve (ม.ค. – มิ.ย. 2027)","Stage Gates สู่เป้าหมาย COD 30 มิถุนายน 2027",5);
+  const gR=[[{text:"ขั้นตอน (Stage Gates)",options:{fill:{color:NAVY},color:"FFFFFF",bold:true}},{text:"เกณฑ์ตรวจรับหลัก",options:{fill:{color:NAVY},color:"FFFFFF",bold:true}},...["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย."].map(m=>({text:m,options:{fill:{color:NAVY},color:"FFFFFF",bold:true,align:"center"}}))]];
+  [["S1: Mech & Integrity","ตรวจเพลา แบริ่ง ซีล & NDT ถัง","●","●","","","",""],["S2: E&I / Loop Check","Megger มอเตอร์ VFD & Interlock","","●","●","","",""],["Utilities Ready (A300)","น้ำ ลม หล่อเย็น พร้อมจ่าย","","LIVE","","","",""],["S3: Cold / Solo Run","เดินเครื่องเปล่า 2–4 ชม.","","","●","●","",""],["S4: Water & Hot Test","Vacuum Test & จุดเตา Dryer","","","","●","●",""],["S5: Load & 72h Test","ป้อนแร่จริง 72 ชม. -> COD","","","","","●","COD"]].forEach(r=>{
+    gR.push(r.map((cell,ci)=>{if(ci<2)return cell;let fc="FFFFFF",tc=DARK;if(cell==="●"){fc="E0F2FE";tc=BLUE;}if(cell==="LIVE"){fc="FEF3C7";tc=ORG;}if(cell==="COD"){fc="DCFCE7";tc=GREEN;}return{text:cell,options:{align:"center",bold:true,fill:{color:fc},color:tc}};}));
+  });
+  s5.addTable(gR,{x:0.4,y:1.15,w:10.89,fontSize:9.5,fontFace:F,border:{pt:1,color:"CBD5E1"},rowH:0.48,colW:[2.3,4.09,0.75,0.75,0.75,0.75,0.75,0.75]});
+  s5.addChart(pptx.ChartType.line,[{name:"แผนงานสะสม (%)",labels:["เริ่ม","ม.ค.27","ก.พ.27","มี.ค.27","เม.ย.27","พ.ค.27","มิ.ย.27"],values:[0,12,30,54,78,94,100]}],{x:0.4,y:4.85,w:10.89,h:2.9,chartColors:[BLUE],valAxisMaxVal:100,showValue:true,title:"เส้นโค้งแผนงานสะสม (Planned S-Curve %)",showTitle:true,titleFontFace:F,titleFontSize:11,showLegend:false});
+
+  // SLIDE 6: Watchlist
+  const s6=pptx.addSlide(); s6.background={color:"FFFFFF"};
+  addHdr(s6,"บัญชีเฝ้าระวังเครื่องจักรวิกฤต (Critical Path Watchlist)","เครื่องจักรกำลังไฟสูง ความร้อนสูง และจุดเชื่อมโยงงาน CM",6);
+  const wR=[[{text:"Tag",options:{fill:{color:NAVY},color:"FFFFFF",bold:true}},{text:"เครื่องจักรวิกฤต",options:{fill:{color:NAVY},color:"FFFFFF",bold:true}},{text:"ระบบการผลิต",options:{fill:{color:NAVY},color:"FFFFFF",bold:true}},{text:"CM คงค้าง",options:{fill:{color:NAVY},color:"FFFFFF",bold:true,align:"center"}},{text:"Re-Comm %",options:{fill:{color:NAVY},color:"FFFFFF",bold:true,align:"center"}}]];
+  WATCH.forEach(w=>{
+    const it=s.DATA.find(d=>d.tag===w.tag), p=getPct(w.tag), cmOp=cmList.filter(c=>c.tag.includes(w.tag.replace("/B",""))&&c.status!=="ปิดงาน").length;
+    wR.push([{text:w.tag,options:{bold:true,color:NAVY}},w.l,it?it.area:"-",{text:String(cmOp),options:{align:"center",color:cmOp?ORG:GREEN,bold:true}},{text:`${p}%`,options:{align:"center",bold:true,color:p===100?GREEN:BLUE}}]);
+  });
+  s6.addTable(wR,{x:0.4,y:1.25,w:10.89,fontSize:10,fontFace:F,border:{pt:1,color:"CBD5E1"},rowH:0.68,colW:[1.3,3.5,3.89,1.1,1.1]});
+
+  pptx.writeFile({fileName:"THAIKALI_ReComm_CM_Report_A4.pptx"});
+}
+
+function updateAll(){
+  document.getElementById("tagList").innerHTML=getAllEq().map(d=>`<option value="${d.tag}">${d.spec.slice(0,40)}</option>`).join("");
+  renderKPIs(); renderCMCards(); renderCMTable(); renderAreaBars(); renderDonut(); renderSCurve(); renderWatch(); renderEqTable();
+}
+updateAll();
+</script>
+</body>
+</html>
